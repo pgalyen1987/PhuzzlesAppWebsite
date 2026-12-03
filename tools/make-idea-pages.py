@@ -20,6 +20,22 @@ Run it in that sandbox FIRST, every time, and read the diff before you let it ne
 index.html's stylesheet is copied on purpose, so the pages stay in step visually) and a /daily/
 footer link the live pages predate.
 
+THAT LIST IS STALE AND THE DRIFT NOW DELETES THINGS -- measured 2026-12-03 in the sandbox above, so
+DO NOT re-run this against the repo to "apply" an edit until the two below are fixed:
+  (a) `alts` was never filled in for birthday-puzzle, new-puppy-puzzle or surprise-trip-puzzle, but
+      tools/make-ja-idea-pages.mjs built Japanese counterparts for all three and someone added the
+      hreflang to the live pages by hand. Generated output for those three carries ZERO
+      `rel="alternate"` links against 3 live ones each; only pregnancy-announcement-puzzle (4 and 4)
+      survives a run. Running this today SILENTLY UN-SHIPS per-page hreflang on three live pages.
+  (b) index.html's gtag block gained the one-hop `phz_ref` referrer reader in 3c5c426, so a run now
+      also rewrites every idea page's analytics config (12 lines). That one is an improvement, but it
+      is a change nobody has asked for and it is not what an "apply one description" run intends.
+Live-page diff on 2026-12-03: pregnancy 13 differing lines, the other three 16 each. Which is why
+the 2026-12-03 description fix to surprise-trip-puzzle below was applied to the HTML BY HAND and
+mirrored into this file, rather than by running the generator -- and why the sandbox check that
+matters is that the generated `name="description"` is byte-identical to the live one (it is, on all
+four, verified that day).
+
 COVERAGE GAP: three of the seven live idea pages -- gender-reveal-puzzle, christmas-gift-reveal-puzzle
 and engagement-announcement-puzzle -- are NOT built here. This generator will not touch them, but it
 also will not carry an index.html head change into them. They drift on their own."""
@@ -227,7 +243,7 @@ page("new-puppy-puzzle",
 
 page("surprise-trip-puzzle",
      "A surprise trip they have to solve | Phuzzles",
-     "Reveal a surprise trip as a photo puzzle. They put the picture back together to find out where they are going, and the dates are hidden underneath until the last piece lands.",
+     "Reveal a surprise trip as a photo puzzle. They find out where they are going when the last piece lands, with the dates underneath. Free on iPhone and Android.",
      "A surprise trip they have to solve",
      "The photo is the answer to &ldquo;where are we going?&rdquo; Phuzzles scrambles it, so they work the answer out a piece at a time, and the dates you folded underneath appear when the last piece lands. You send it as a link that opens in any browser, so the people you send it to do not need the app.",
      """      <h2>How to do it</h2>
