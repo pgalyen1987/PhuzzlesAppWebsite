@@ -61,7 +61,15 @@ const PAGES = [
     // and the chat preview get that rather than new words.
     descKey: "lede",
     dropJsonLd: false,
-    links: (lang) => [['href="/"', `href="/${lang}/"`]],
+    // The store badges carry a per-locale campaign token, so an install can be traced to the
+    // language that sent it. 22f3ea7 added them to the five committed copies directly and never
+    // taught this script, so every regeneration flattened `ct=make_de` back to `ct=make` -- and
+    // because phuzzles-daily-pages.sh stages only the daily paths, the flattening sat uncommitted
+    // instead of being noticed. The closing quote is part of each needle: `ct=make` is a prefix of
+    // any `ct=make_*`, so a bare replace would mangle the token it had just written.
+    links: (lang) => [['href="/"', `href="/${lang}/"`],
+                      ['?ct=make"', `?ct=make_${lang}"`],
+                      ['utm_medium%3Dmake"', `utm_medium%3Dmake_${lang}"`]],
   },
   {
     src: "plus/index.html",
