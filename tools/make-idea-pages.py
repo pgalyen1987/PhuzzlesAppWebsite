@@ -11,30 +11,46 @@ non-English browser. It no longer does, but the only way to know that is to MEAS
 
     rm -rf /tmp/ideagen && mkdir -p /tmp/ideagen/tools
     cp index.html /tmp/ideagen/ && cp tools/make-idea-pages.py /tmp/ideagen/tools/
-    cd /tmp/ideagen && python3 tools/make-idea-pages.py
+    for f in pregnancy-announcement-puzzle birthday-puzzle new-puppy-puzzle surprise-trip-puzzle; do
+      cp $f.html /tmp/ideagen/; done        # <-- copy the LIVE pages in too, or the
+    cd /tmp/ideagen && python3 tools/make-idea-pages.py   #     hreflang guard cannot run
     for f in pregnancy-announcement-puzzle birthday-puzzle new-puppy-puzzle surprise-trip-puzzle; do
       diff ~/PhuzzlesAppWebsite/$f.html $f.html; done
+
+Copying the four live pages in is not cosmetic: the un-shipping guard in page() compares the doc it
+is about to write against the file already on disk, so in a sandbox that holds only index.html it is
+silently inert and the sandbox would pass a run that deletes things from the real site.
 
 Run it in that sandbox FIRST, every time, and read the diff before you let it near the site. As of
 2026-11-17 the only expected diffs are two additions: the unused .make rule (the whole of
 index.html's stylesheet is copied on purpose, so the pages stay in step visually) and a /daily/
 footer link the live pages predate.
 
-THAT LIST IS STALE AND THE DRIFT NOW DELETES THINGS -- measured 2026-12-03 in the sandbox above, so
-DO NOT re-run this against the repo to "apply" an edit until the two below are fixed:
-  (a) `alts` was never filled in for birthday-puzzle, new-puppy-puzzle or surprise-trip-puzzle, but
-      tools/make-ja-idea-pages.mjs built Japanese counterparts for all three and someone added the
-      hreflang to the live pages by hand. Generated output for those three carries ZERO
-      `rel="alternate"` links against 3 live ones each; only pregnancy-announcement-puzzle (4 and 4)
-      survives a run. Running this today SILENTLY UN-SHIPS per-page hreflang on three live pages.
-  (b) index.html's gtag block gained the one-hop `phz_ref` referrer reader in 3c5c426, so a run now
-      also rewrites every idea page's analytics config (12 lines). That one is an improvement, but it
-      is a change nobody has asked for and it is not what an "apply one description" run intends.
-Live-page diff on 2026-12-03: pregnancy 13 differing lines, the other three 16 each. Which is why
-the 2026-12-03 description fix to surprise-trip-puzzle below was applied to the HTML BY HAND and
-mirrored into this file, rather than by running the generator -- and why the sandbox check that
-matters is that the generated `name="description"` is byte-identical to the live one (it is, on all
-four, verified that day).
+THAT LIST IS STALE. The drift was measured on 2026-12-03 and it DELETED things; (a) below is now
+fixed, so a run un-ships nothing, but a run is still not a no-op:
+  (a) FIXED 2026-12-03 (evening). `alts` had never been filled in for birthday-puzzle,
+      new-puppy-puzzle or surprise-trip-puzzle, although tools/make-ja-idea-pages.mjs built Japanese
+      counterparts for all three and someone added the hreflang to the live pages by hand. Generated
+      output for those three carried ZERO `rel="alternate"` links against 3 live ones each, so a run
+      SILENTLY UN-SHIPPED per-page hreflang on three live pages -- and printed "wrote". The three
+      `alts` tuples are now filled from what the live pages actually carry (verified reciprocal: each
+      /ja/ page points back), and page() now refuses to write any page whose live file holds an
+      alternate the generated doc does not. That guard is mutation-tested two ways (alts dropped,
+      alts path typo'd): both exit 1 with the live file byte-identical, and an unmutated run in the
+      same harness exits 0.
+  (b) STILL TRUE, and it is an addition, not a deletion. index.html's gtag block gained the one-hop
+      `phz_ref` referrer reader in 3c5c426, so a run also rewrites every idea page's analytics config
+      -- the whole of each page's remaining 13-line diff, on all four, with nothing else in it. It is
+      an improvement and it is what this generator is for (the pages track index.html's head), but no
+      forward targets an idea page (/get/'s desktop branch goes to "/", /solve/ /puzzle/ /today/ go to
+      /solve/<id>), so on THESE pages the reader is inert parity, not an attribution fix. Nobody has
+      asked for it, and it is not what an "apply one description" run intends -- so if you run this to
+      apply an edit, expect it and say so in the commit.
+Live-page diff on 2026-12-03 after the fix: 13 differing lines on each of the four, all of it (b).
+Before the fix: pregnancy 13, the other three 16. Which is why the 2026-12-03 description fix to
+surprise-trip-puzzle below was applied to the HTML BY HAND and mirrored into this file, rather than by
+running the generator -- and why the sandbox check that matters is that the generated
+`name="description"` is byte-identical to the live one (it is, on all four, verified that day).
 
 COVERAGE GAP: three of the seven live idea pages -- gender-reveal-puzzle, christmas-gift-reveal-puzzle
 and engagement-announcement-puzzle -- are NOT built here. This generator will not touch them, but it
@@ -172,6 +188,16 @@ def page(slug, title, desc, h1, lede, body, og_image, alts=()):
     assert og_image != "og-card.jpg", f"{slug}: needs its own share card, not the home page's"
     assert f'<meta property="og:image" content="https://phuzzles.app/img/{og_image}" />' in doc, slug
     assert doc.count('rel="canonical"') == 1 and f'rel="canonical" href="https://phuzzles.app/{slug}"' in doc
+    # The only failure this generator has actually had: `alts` left empty for a page whose
+    # translation shipped later, so a run DELETED three live hreflang links and printed "wrote".
+    # The {ALTS} assert above cannot catch it -- it only fires when alts was passed at all. So
+    # compare against what is on disk: a run may ADD an alternate, never drop one.
+    live = ROOT / f"{slug}.html"
+    if live.exists():
+        alt_re = re.compile(r'<link rel="alternate"[^>]*>')
+        lost = sorted(set(alt_re.findall(live.read_text())) - set(alt_re.findall(doc)))
+        assert not lost, (f"{slug}: this run would DELETE live hreflang. Add it to `alts`:\n  "
+                          + "\n  ".join(lost))
     (ROOT / f"{slug}.html").write_text(doc)
     print("wrote", slug + ".html", len(doc), "bytes")
 
@@ -226,7 +252,8 @@ page("birthday-puzzle",
         <li><b>Pick the size.</b> 3&times;3 for a quick smile; 6&times;6 if you want them busy for a while.</li>
 """ + SEND + """      </ol>
       <p class="tip">Giving something you can't wrap, like tickets or a trip? Put a picture of it in the puzzle and the details in the message &mdash; there's <a href="/surprise-trip-puzzle">a whole page on doing that</a>.</p>
-""" + KEPT, og_image="og-birthday.jpg")
+""" + KEPT, og_image="og-birthday.jpg",
+     alts=(("ja", "ja/tanjoubi-puzzle"),))
 page("new-puppy-puzzle",
      "A new puppy they have to solve | Phuzzles",
      "Send a photo of your new puppy as a puzzle. The people you send it to put it back together and meet the newest member of the family only when the last piece lands. Free on iPhone and Android.",
@@ -239,7 +266,8 @@ page("new-puppy-puzzle",
         <li><b>Write the message.</b> Up to 200 characters, hidden until the puzzle is solved. &ldquo;Meet Biscuit&rdquo; is enough.</li>
 """ + SEND + """      </ol>
       <p class="tip">Sending it to grandparents who won't install anything? Send it as a link. It opens in their browser and they solve it there, with nothing to install.</p>
-""" + KEPT, og_image="og-puppy.jpg")
+""" + KEPT, og_image="og-puppy.jpg",
+     alts=(("ja", "ja/koinu-okaeri-puzzle"),))
 
 page("surprise-trip-puzzle",
      "A surprise trip they have to solve | Phuzzles",
@@ -255,4 +283,5 @@ page("surprise-trip-puzzle",
       <p class="tip">Telling a whole family at once? Send it to a group. Everyone gets the same puzzle at the same time, so nobody hears it secondhand.</p>
       <h2>What it won't do</h2>
       <p>There is no scheduled send and no timer: a puzzle goes the moment you send it. If it has to land on a particular morning, send it that morning.</p>
-""" + KEPT, og_image="og-trip.jpg")
+""" + KEPT, og_image="og-trip.jpg",
+     alts=(("ja", "ja/surprise-ryokou-puzzle"),))
