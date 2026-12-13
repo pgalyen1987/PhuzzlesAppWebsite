@@ -7,6 +7,10 @@
         ],
         "components": [
           {
+            "/": "/solve/*",
+            "comment": "Open a shared puzzle (current /solve/?p= links) in the app"
+          },
+          {
             "/": "/puzzle/*",
             "comment": "Open a shared puzzle in the app"
           }
