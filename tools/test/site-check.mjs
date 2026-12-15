@@ -68,10 +68,30 @@ window.firebase = {
   }
 };`;
 
+// A scenario document in Firestore's REST shape, which is what the solver and /today read now. The rules read a
+// puzzle's own fields, so private, deleted and never-existed all come back 403 — the install funnel — and that is
+// what a scenario with no doc has to answer, not a 404 (which the page words as a broken link).
+const restValue = (k, v) =>
+  (k === "potdAt" || k === "sentAt") && typeof v === "number" ? { timestampValue: new Date(v).toISOString() }
+  : typeof v === "string" ? { stringValue: v }
+  : typeof v === "boolean" ? { booleanValue: v }
+  : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
+  : Array.isArray(v) ? { arrayValue: { values: v.map((x) => restValue("", x)) } }
+  : v && typeof v === "object" ? { mapValue: { fields: restFields(v) } } : { nullValue: null };
+const restFields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, restValue(k, v)]));
+const DENIED = { status: 403, json: { error: { code: 403, status: "PERMISSION_DENIED", message: "Missing or insufficient permissions." } } };
+function restAnswer(scen, url) {
+  if (scen.getError) return DENIED;
+  if (url.includes(":runQuery")) return { status: 200, json: scen.doc
+    ? [{ document: { name: `projects/phuzzles/databases/(default)/documents/puzzles/${scen.dailyId || "DailyDoc12345"}`, fields: restFields(scen.doc) } }]
+    : [{}] };
+  return scen.doc ? { status: 200, json: { fields: restFields(scen.doc) } } : DENIED;
+}
+
 // One private context. scen: stub Firebase with it; realSdk: load Google's SDK, with sign-up answered "busy" here or
 // cut off; gtag: load the real gtag.js (its collect hits are still answered here).
-async function open(browser, { scen = null, realSdk = false, signUp = "block", gtag = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: false });
+async function open(browser, { scen = null, realSdk = false, signUp = "block", gtag = false, ua = null } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: false, ...(ua ? { userAgent: ua } : {}) });
   const p = await ctx.newPage();
   const seen = { collect: [], errors: [], storage: [], pages: [] };
   p.on("pageerror", (e) => seen.errors.push(String(e.message).slice(0, 160)));
@@ -82,8 +102,15 @@ async function open(browser, { scen = null, realSdk = false, signUp = "block", g
     if (h === "phuzzles.app") { seen.pages.push({ url: u, referer: req.headers()["referer"] || null }); return route.fulfill(pagesAnswer(u)); }
     if (h === "www.gstatic.com" && u.includes("/firebasejs/")) return realSdk ? route.continue() : route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
     if (h === "identitytoolkit.googleapis.com") {
-      if (signUp === "busy") return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: { code: 400, message: "TOO_MANY_ATTEMPTS_TRY_LATER", errors: [{ message: "TOO_MANY_ATTEMPTS_TRY_LATER", domain: "global", reason: "invalid" }] } }) });
+      if (signUp === "busy" || (scen && scen.auth === "busy")) return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: { code: 400, message: "TOO_MANY_ATTEMPTS_TRY_LATER", errors: [{ message: "TOO_MANY_ATTEMPTS_TRY_LATER", domain: "global", reason: "invalid" }] } }) });
+      // The solver dropped the compat SDK for REST on 2026-10-29 (js/firestore-rest.js), so window.firebase
+      // no longer stands in for it: a scenario's sign-in and document now have to be answered over HTTP.
+      if (scen && scen.auth === "ok") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ idToken: "harness-token", refreshToken: "harness-refresh", expiresIn: "3600" }) });
       return route.abort("internetdisconnected");
+    }
+    if (h === "firestore.googleapis.com" && u.includes("/documents") && scen) {
+      const body = restAnswer(scen, u);
+      return route.fulfill({ status: body.status, contentType: "application/json", body: JSON.stringify(body.json) });
     }
     if (h === "firebasestorage.googleapis.com" || h === "evil.example") { seen.storage.push(u); return route.fulfill({ status: 200, contentType: "image/png", body: PNG }); }
     if (h.endsWith("google-analytics.com") || h.endsWith("analytics.google.com") || u.includes("/g/collect")) {
@@ -221,7 +248,9 @@ try {
     await p.click("a.brand"); await p.waitForLoadState("load"); await p.waitForTimeout(2000);
     await ctx.close();
     const evs = gaEvents(seen);
-    check("daily: plays as Today's Phuzzle, says the swaps, offers Share", title === "Today's Phuzzle" && /^Solved in \d+ swaps?\.$/.test(won) && share, { title, won, share });
+    // Either wording the page can end on: the fewest-possible solve (991d1b9) or a count against it.
+    check("daily: plays as Today's Phuzzle, says the swaps, offers Share",
+      title === "Today's Phuzzle" && /^Solved in \d+ swaps?(, the fewest possible| \(fewest possible: \d+\))\.$/.test(won) && share, { title, won, share });
     check("daily: no id in the page address Analytics gets, puzzle_id on open and solve",
       !evs.some((e) => (e.dl || "").includes(DID)) && ["puzzle_open", "puzzle_solved_web"].every((n) => evs.some((e) => e.en === n && e["ep.puzzle_id"] === DID)),
       evs.map((e) => e.en + " " + (e["ep.puzzle_id"] || "") + " " + (e.dl || "")));
@@ -260,6 +289,31 @@ try {
     await p.waitForTimeout(1200);
     const views = await visible(p);
     check(`a ${name} puzzle gets the install wall`, views.some((v) => v.startsWith("install")), views);
+    noErrors.push(...seen.errors);
+    await ctx.close();
+  }
+  // Every App Store button on this page must name the surface it was tapped from. Play gets a
+  // `referrer`; App Store Connect reads none of that and attributes on `ct` alone, so a bare
+  // apps.apple.com link makes an iPhone install from a shared puzzle unattributable for good.
+  {
+    const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
+    const tagged = (href, ct) => href === `https://apps.apple.com/app/id6766833614?ct=${ct}&mt=8`;
+    for (const [name, ua, sel] of [["a laptop", null, '#inst-stores a[data-store="app_store"]'], ["an iPhone", IPHONE, "#inst-play"]]) {
+      const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: null }, ua });
+      await p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
+      await p.waitForTimeout(1200);
+      const href = await p.getAttribute(sel, "href").catch(() => null);
+      check(`install wall on ${name}: the App Store link carries ct=solve_install_wall`, tagged(href, "solve_install_wall"), href);
+      noErrors.push(...seen.errors);
+      await ctx.close();
+    }
+    const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) } });
+    await p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
+    await p.waitForTimeout(1500);
+    const solved = await solveByClicking(p);
+    await p.waitForTimeout(600);
+    const href = await p.getAttribute('#won-stores a[data-store="app_store"]', "href").catch(() => null);
+    check("solved: the App Store badge carries ct=solve_solved", solved && tagged(href, "solve_solved"), { solved, href });
     noErrors.push(...seen.errors);
     await ctx.close();
   }
