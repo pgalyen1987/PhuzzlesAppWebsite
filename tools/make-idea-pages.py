@@ -127,7 +127,8 @@ EXTRA_CSS = """
 
 FROM = {"pregnancy-announcement-puzzle": "pregnancy", "birthday-puzzle": "birthday",
         "new-puppy-puzzle": "puppy", "surprise-trip-puzzle": "trip",
-        "digital-valentine-card": "valentine", "imessage-picture-puzzle": "imessage"}
+        "digital-valentine-card": "valentine", "imessage-picture-puzzle": "imessage",
+        "hidden-message-puzzle": "hidden"}
 
 # crumb: the breadcrumb when the slug does not read as words. try_html, css: this page's own first block.
 # ct: the App Store campaign token. Apple's "Get" bar (Safari on an iPhone) comes along with index.html's head.
@@ -229,7 +230,7 @@ SEND = """        <li><b>Send it.</b> Pick someone who has Phuzzles by their use
         <li><b>Wait.</b> You get a notification when it's solved.</li>
 """
 KEPT = """      <h2>Worth knowing</h2>
-      <p>Only the people you send it to can open it, or anyone you give its link to. Nothing goes on the public Feed unless you post it there yourself. Puzzles and their photos are kept while your account exists and are deleted with it. Delete a puzzle in the app and its photo goes too.</p>
+      <p>Only the people you send it to can open it, or anyone you give its link to. Nothing goes on the public Feed unless you post it there yourself. A puzzle stays up until it's deleted. Do that in the app, or delete your account, and its photo goes too. If you made it in the browser, email the link to <a href="mailto:support@phuzzles.app">support@phuzzles.app</a> and we'll delete it.</p>
 """
 
 page("pregnancy-announcement-puzzle",
@@ -322,7 +323,7 @@ page("imessage-picture-puzzle",
       <h2>What it won't do</h2>
       <p>It doesn't play inside the message bubble. There is no iMessage app here, only a link that opens in the browser, which is also why it works in a green-bubble chat, on Android and in WhatsApp.</p>
       <h2>Worth knowing</h2>
-      <p>Anyone who has the link can open the puzzle, including anyone it gets forwarded to. It isn't on the public Feed, and the link doesn't expire. Delete the puzzle in the app and its photo goes too.</p>
+      <p>Anyone who has the link can open the puzzle, including anyone it gets forwarded to. It isn't on the public Feed, and the link doesn't expire. To take one down, delete it in the app and its photo goes too. If you made it in the browser, email the link to <a href="mailto:support@phuzzles.app">support@phuzzles.app</a> and we'll delete it.</p>
 """, og_image="og-imessage.jpg", crumb="iMessage picture puzzle", css=ROW, ct="imessage",
      try_html="""      <div class="try">
         <div class="row">
@@ -355,6 +356,39 @@ page("digital-valentine-card",
         <div class="row">
           <a href="/make/?from=valentine">Make one now</a>
           <a href="/today/?from=valentine">Solve today's puzzle</a>
+        </div>
+        <p>Making one takes a Google sign-in and a photo. Opening one takes neither, so try today's
+          first if you want to see what they'll get.</p>
+      </div>
+""")
+
+# Written 2026-12-28: Google's own suggestions carry "puzzle maker with hidden message", "create puzzle with hidden
+# message" and "custom puzzle with hidden message". Most of the people typing "hidden message puzzle" want a printable
+# word search, so the page says early that this is not one.
+page("hidden-message-puzzle",
+     "Make a puzzle with a hidden message, free | Phuzzles",
+     "Pick a photo, write a note, send the link. They put the picture back together and your note appears. Free, in the browser, nothing to print.",
+     "Make a puzzle with a hidden message",
+     "Pick a photo and write a note. Phuzzles cuts up the photo, tucks the note underneath and gives you a link. They get to read it when the picture is whole again.",
+     """      <h2>How to do it</h2>
+      <ol>
+        <li><b>Let the photo ask and the note answer.</b> The dog in a bow tie, and the note says why. If the photo gives it away, the note has nothing left to do.</li>
+        <li><b>Write the note.</b> Up to 200 characters, so about two sentences.</li>
+        <li><b>Pick the size.</b> 3&times;3 if you can't wait. 4&times;4 if they should have to work for it, and that's as big as a board gets in a browser.</li>
+        <li><b>Send the link.</b> <a href="/imessage-picture-puzzle">In iMessage</a>, in WhatsApp, in an email. It opens in their browser, with nothing to install.</li>
+      </ol>
+      <h2>What to hide</h2>
+      <p><b>A question.</b> &ldquo;Will you be my bridesmaid?&rdquo; under the two of you at eleven, with the haircuts.</p>
+      <p><b>The next clue.</b> Photograph the hiding place from too close, and let the note say what to look for once they're standing there. When they've found it, send the next link. That's a treasure hunt with nothing to cut out.</p>
+      <p><b>The time and the place.</b> The menu in pieces, and &ldquo;Friday, 7:30, wear the good shoes&rdquo; underneath.</p>
+      <h2>What it isn't</h2>
+      <p>It isn't a word search or a cipher, and there's nothing to print. It's a photo in pieces, solved on a phone or a laptop.</p>
+      <p>It's for surprises, not secrets. Somebody who knows their way around a browser could dig the note out without moving a piece, so don't put a password in there.</p>
+""" + KEPT, og_image="og-hidden.jpg", css=ROW, ct="hidden",
+     try_html="""      <div class="try">
+        <div class="row">
+          <a href="/make/?from=hidden">Make one now</a>
+          <a href="/today/?from=hidden">Solve today's puzzle</a>
         </div>
         <p>Making one takes a Google sign-in and a photo. Opening one takes neither, so try today's
           first if you want to see what they'll get.</p>
