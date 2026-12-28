@@ -39,8 +39,17 @@ def main():
         sys.exit(f"GUARD: {xml.count('<url>')} <url> blocks but {len(entries)} loc+lastmod pairs; "
                  "every entry must carry a lastmod before this script owns them")
 
+    # The per-day pages sit in a block make-daily-pages.mjs writes, with the puzzle's own date. Dating them here would
+    # only be undone by its next run.
+    block = re.search(r"<!-- daily-pages:.*?<!-- /daily-pages -->", xml, re.S)
+    if not block:
+        sys.exit("GUARD: the daily-pages block is gone from sitemap.xml; re-read this before running")
+    not_ours = set(re.findall(r"<loc>([^<]+)</loc>", block.group(0)))
+
     out, changed = xml, []
     for url, old in entries:
+        if url in not_ours:
+            continue
         f = page_file(url)
         if not (ROOT / f).exists():
             sys.exit(f"GUARD: {url} maps to {f}, which does not exist")
