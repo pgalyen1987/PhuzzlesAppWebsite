@@ -371,6 +371,13 @@ try {
     check(`${f}: no og:url that drops the puzzle id`, !/property="og:url"/.test(h), (h.match(/<meta property="og:url"[^>]*>/) || [null])[0]);
     check(`${f}: the share card promises nothing a puzzle may not hold`, /property="og:description"/.test(h) && !/hidden message/i.test(h), null);
   }
+  // The line under a finished link offers the app for the one thing the browser cannot do: tell its maker it was solved.
+  // It is only true while linkSolved strips "web:" from the sender (PhuzzlesApp functions, 2026-12-28).
+  const untold = ["", "es", "fr", "de", "pt", "ja"].filter((l) => {
+    const h = readFileSync(join(ROOT, l, "make/index.html"), "utf8"), p = (h.match(/<p id="mk-tell"[\s\S]*?<\/p>/) || [""])[0], tag = "make_done" + (l ? "_" + l : "");
+    return !(p.includes(`?ct=${tag}&amp;mt=8"`) && p.includes(`utm_medium%3D${tag}"`) && /Google/.test(p));
+  });
+  check("maker: a finished link offers both stores, tagged, in six languages", untold.length === 0, untold);
   await Promise.all(Array.from({ length: Number(process.env.AT_ONCE) || 5 }, async () => { while (jobs.length) await jobs.shift()(); }));
   check("no page errors anywhere", noErrors.length === 0, noErrors);
 } finally {
