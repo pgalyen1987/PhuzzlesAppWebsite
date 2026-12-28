@@ -57,9 +57,9 @@ const PAGES = [
     keyOf: (key) => ({ signin: "signin", drophint: "drop-hint", again: "again", cuts: "cuts-label",
                        make: "make", copy: "copy", share: "share", open: "open", another: "another" })[key]
                     || `mk-${key}`,
-    // The lede is the sentence the page already leads with in this language, so the search snippet
-    // and the chat preview get that rather than new words.
-    descKey: "lede",
+    // Its own string: what the page does, in the words people search with. The lede is the twist, and a
+    // search result that opens with the twist does not say what the page is.
+    descKey: "desc",
     dropJsonLd: false,
     // The store badges carry a per-locale campaign token, so an install can be traced to the
     // language that sent it. 22f3ea7 added them to the five committed copies directly and never
@@ -69,7 +69,10 @@ const PAGES = [
     // any `ct=make_*`, so a bare replace would mangle the token it had just written.
     links: (lang) => [['href="/"', `href="/${lang}/"`],
                       ['?ct=make"', `?ct=make_${lang}"`],
-                      ['utm_medium%3Dmake"', `utm_medium%3Dmake_${lang}"`]],
+                      ['utm_medium%3Dmake"', `utm_medium%3Dmake_${lang}"`],
+                      // the line under a finished link; the dictionary in the page holds the same addresses
+                      ['?ct=make_done&amp;', `?ct=make_done_${lang}&amp;`],
+                      ['utm_medium%3Dmake_done"', `utm_medium%3Dmake_done_${lang}"`]],
   },
   {
     src: "plus/index.html",

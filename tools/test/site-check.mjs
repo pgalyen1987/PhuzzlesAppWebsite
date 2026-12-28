@@ -368,7 +368,7 @@ try {
     const { ctx, p, seen } = await open(browser, { realSdk: true });
     const bad = {};
     for (const path of ["/", "/privacy", "/terms", "/child-safety", "/delete-account", "/request-data-deletion", "/reset-password", "/get/", "/today/", "/mini/", "/p/poster/",
-      "/make/", "/imessage-picture-puzzle", "/digital-valentine-card"]) {
+      "/make/", "/es/make/", "/fr/make/", "/de/make/", "/pt/make/", "/ja/make/", "/imessage-picture-puzzle", "/digital-valentine-card"]) {
       const r = await p.goto("https://phuzzles.app" + path, { waitUntil: "load" }).catch(() => null);
       await p.waitForTimeout(300);
       const wide = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1).catch(() => null);
@@ -401,6 +401,13 @@ try {
   const PLAY = ["404.html", "solve/index.html", "puzzle/index.html", "today/index.html", "mini/index.html", "embed/index.html", "widget/index.html"];
   check(`install bar: once on each of the ${READ.length} pages people read`, READ.length > 30 && READ.every((f) => bars(f) === 1), READ.filter((f) => bars(f) !== 1));
   check("install bar: never on a page where someone is playing", PLAY.every((f) => bars(f) === 0), PLAY.filter((f) => bars(f) !== 0));
+  // The line under a finished link offers the app for the one thing the browser cannot do: tell its maker it was solved.
+  // It is only true while linkSolved strips "web:" from the sender (PhuzzlesApp functions, 2026-12-28).
+  const untold = ["", "es", "fr", "de", "pt", "ja"].filter((l) => {
+    const h = readFileSync(join(ROOT, l, "make/index.html"), "utf8"), p = (h.match(/<p id="mk-tell"[\s\S]*?<\/p>/) || [""])[0], tag = "make_done" + (l ? "_" + l : "");
+    return !(p.includes(`?ct=${tag}&amp;mt=8"`) && p.includes(`utm_medium%3D${tag}"`) && /Google/.test(p));
+  });
+  check("maker: a finished link offers both stores, tagged, in six languages", untold.length === 0, untold);
   await Promise.all(Array.from({ length: Number(process.env.AT_ONCE) || 5 }, async () => { while (jobs.length) await jobs.shift()(); }));
   check("no page errors anywhere", noErrors.length === 0, noErrors);
 } finally {

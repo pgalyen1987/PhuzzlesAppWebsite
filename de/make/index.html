@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="apple-itunes-app" content="app-id=6766833614" />
-<title>Mach ein Puzzle aus einem Foto | Phuzzles</title>
-<meta name="description" content="Such ein Foto aus, schreib die Nachricht, die darunter liegt, und du bekommst einen Link. Wer ihn öffnet, sieht gemischte Teile statt des Fotos — und deine Nachricht erscheint erst, wenn das Puzzle fertig ist. Ohne App, ohne Konto." />
+<title>Puzzle aus Foto erstellen, online und kostenlos | Phuzzles</title>
+<meta name="description" content="Wandle ein Foto in ein Puzzle um und verschick es als Link. Gelöst wird es im Browser, ohne Installation. Zum Verschicken, nicht zum Ausdrucken." />
 <link rel="canonical" href="https://phuzzles.app/de/make/" />
   <link rel="alternate" hreflang="x-default" href="https://phuzzles.app/make/" />
   <link rel="alternate" hreflang="en" href="https://phuzzles.app/make/" />
@@ -16,8 +16,8 @@
   <link rel="alternate" hreflang="pt" href="https://phuzzles.app/pt/make/" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://phuzzles.app/de/make/" />
-<meta property="og:title" content="Mach ein Puzzle aus einem Foto | Phuzzles" />
-<meta property="og:description" content="Such ein Foto aus, schreib die Nachricht, die darunter liegt, und du bekommst einen Link. Wer ihn öffnet, sieht gemischte Teile statt des Fotos — und deine Nachricht erscheint erst, wenn das Puzzle fertig ist. Ohne App, ohne Konto." />
+<meta property="og:title" content="Puzzle aus Foto erstellen, online und kostenlos | Phuzzles" />
+<meta property="og:description" content="Wandle ein Foto in ein Puzzle um und verschick es als Link. Gelöst wird es im Browser, ohne Installation. Zum Verschicken, nicht zum Ausdrucken." />
 <meta property="og:image" content="https://phuzzles.app/img/og-card.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/logo-128.png" />
@@ -104,6 +104,14 @@
   .err { color: var(--coral); margin: 14px 0 0; }
   .hidden { display: none !important; }
 
+  /* What someone arriving from a search wants to know. It sits below the maker, so the maker stays first. */
+  .how { margin: 62px 0 0; max-width: 62ch; }
+  .how h2 { font-family: 'Archivo', sans-serif; font-size: 1.618rem; line-height: 1.15; margin: 0 0 14px; }
+  .how ol { margin: 0 0 38px; padding: 0 0 0 1.3em; }
+  .how li { margin: 0 0 8px; }
+  .how h3 { font-size: var(--t-body); line-height: 1.3; margin: 22px 0 4px; }
+  .how p { margin: 0; color: var(--muted); }
+
   /* The honest small print: what it does with the photo, and what it will not do. */
   .limits { margin: 46px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line);
             color: var(--muted); font-size: var(--t-sm); max-width: 62ch; }
@@ -137,8 +145,8 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
 <div class="wrap">
   <header><a class="home" href="/de/">Phuzzles</a></header>
 
-  <h1 id="mk-h1">Schick ein Foto, das erst zusammengesetzt werden muss</h1>
-  <p class="lede" id="mk-lede">Such ein Foto aus, schreib die Nachricht, die darunter liegt, und du bekommst einen Link. Wer ihn öffnet, sieht gemischte Teile statt des Fotos — und deine Nachricht erscheint erst, wenn das Puzzle fertig ist. Ohne App, ohne Konto.</p>
+  <h1 id="mk-h1">Mach aus einem Foto ein Puzzle und verschick es</h1>
+  <p class="lede" id="mk-lede">Wer deinen Link öffnet, sieht gemischte Teile statt des Fotos. Die Nachricht darunter erscheint erst, wenn das Puzzle fertig ist. Dafür braucht es weder die App noch ein Konto.</p>
 
   <!-- 1. Sign in. The reason is stated, because asking without one is how a form loses people. -->
   <section id="gate">
@@ -196,6 +204,25 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       <a class="ghost" id="open" href="#" target="_blank" rel="noopener">Öffnen</a>
       <button class="ghost" id="another">Noch eins erstellen</button>
     </div>
+    <p id="mk-tell" style="margin:26px 0 0;max-width:52ch"><b>Willst du wissen, wann es gelöst ist?</b> Hol dir die App für <a href="https://apps.apple.com/app/id6766833614?ct=make_done_de&amp;mt=8">iPhone</a> oder <a href="https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&amp;referrer=utm_source%3Dphuzzles.app%26utm_medium%3Dmake_done_de">Android</a> und melde dich mit demselben Google-Konto an. Sie sagt dir, wann es gelöst ist und wie lange es gedauert hat. Die App ist auf Englisch.</p>
+  </section>
+
+  <section class="how">
+    <h2 id="mk-howh">Bild in ein Puzzle umwandeln: so geht es</h2>
+    <ol>
+      <li id="mk-s1">Such ein Foto aus. Es wird quadratisch zugeschnitten und in 9 oder 16 Teile zerlegt.</li>
+      <li id="mk-s2">Schreib eine Nachricht, die darunter liegt, wenn du magst.</li>
+      <li id="mk-s3">Verschick den Link per WhatsApp, SMS oder E-Mail. Er öffnet sich mit gemischten Teilen. Liegen alle richtig, erscheinen das Foto und deine Nachricht.</li>
+    </ol>
+    <h2 id="mk-qh">Bevor du anfängst</h2>
+    <h3 id="mk-q1">Ist das kostenlos?</h3>
+    <p id="mk-a1">Ja. Erstellen, Verschicken und Lösen kosten nichts.</p>
+    <h3 id="mk-q2">Muss man etwas installieren?</h3>
+    <p id="mk-a2">Nein. Du machst es hier, gelöst wird es im Browser. Du meldest dich mit Google an, die andere Person braucht kein Konto.</p>
+    <h3 id="mk-q3">Kann man es ausdrucken?</h3>
+    <p id="mk-a3">Nein. Das ist ein Puzzle zum Verschicken, nicht zum Ausschneiden. Ein gedrucktes Puzzle bekommst du bei einem Fotodienst.</p>
+    <h3 id="mk-q4">Wie viele Teile hat es?</h3>
+    <p id="mk-a4">Im Browser 9 oder 16. In der App bis zu 36.</p>
   </section>
 
   <ul class="limits">
@@ -243,9 +270,25 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
            : l === "de" || l.indexOf("de-") === 0 ? "de" : "en";
   var STR = {
     ja: {
-      title: "写真でパズルを作って送る | Phuzzles",
-      h1: "元に戻してもらう写真を送る",
-      lede: "写真を選んで、その下に入れるメモを書くと、リンクができます。開いた人に見えるのはバラバラのピースだけで、メモは解き終えたときに初めて出てきます。アプリもアカウントも必要ありません。",
+      title: "写真をパズルにする（無料・インストール不要） | Phuzzles",
+      h1: "写真をパズルにして送る",
+      lede: "リンクを開いた人に見えるのは、バラバラのピースだけです。下に入れたメモは、解き終えたときに初めて出てきます。相手にはアプリもアカウントも必要ありません。",
+      desc: "写真をパズルにして、リンクで送れます。相手はブラウザで組み立てるだけ。インストールは不要です。印刷用ではなく、送るためのパズルです。",
+      howh: "写真をパズルにする方法",
+      s1: "写真を選びます。正方形に切り取られ、9ピースか16ピースに分かれます。",
+      s2: "写真の下に隠すメモを書きます。なくてもかまいません。",
+      s3: "リンクをLINEやメールで送ります。開くとピースはバラバラ。元に戻すと、写真とメモが現れます。",
+      qh: "はじめる前に",
+      q1: "無料ですか？",
+      a1: "はい。作るのも、送るのも、解くのも無料です。",
+      q2: "何かインストールしますか？",
+      a2: "いいえ。ここで作り、相手はブラウザで解きます。作る人はGoogleでログインしますが、相手にアカウントはいりません。",
+      q3: "印刷できますか？",
+      a3: "できません。切り抜くためではなく、送るためのパズルです。紙のパズルにしたい場合は、写真店のサービスをご利用ください。",
+      q4: "ピース数は？",
+      a4: "ブラウザでは9か16、アプリでは最大36です。",
+      applead: "<b>解けた瞬間を知りたいときは、</b>アプリで作ってください。解き終わるとお知らせが届き、かかった時間も分かります。iPhone版は英語です。",
+      tell: "<b>解けた瞬間を知りたいときは、</b><a href=\"https://apps.apple.com/app/id6766833614?ct=make_done_de&amp;mt=8\">iPhone</a>か<a href=\"https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&amp;referrer=utm_source%3Dphuzzles.app%26utm_medium%3Dmake_done_de\">Android</a>のアプリを入れて、同じGoogleアカウントでログインしてください。解けるとお知らせが届き、かかった時間も分かります。iPhone版は英語です。",
       gatewhy: "ログインするのは、アップロードされた写真にアカウントを結びつけるためです。理由はそれだけです。誰のものか分からない写真から公開リンクが作れる仕組みだけは作りません。",
       signin: "Googleで続行",
       drophint: "タップして写真を選ぶ<br />正方形に切り取られます",
@@ -279,9 +322,25 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       eGeneric: "今はパズルを作れませんでした。少し時間をおいてお試しください。"
     },
     pt: {
-      title: "Crie um quebra-cabeça com uma foto | Phuzzles",
-      h1: "Mande uma foto que a pessoa tem que remontar",
-      lede: "Escolha uma foto, escreva o recado que fica embaixo dela e você recebe um link. Quem abrir vê as peças embaralhadas, não a foto — e o recado só aparece quando a pessoa termina. Ela não precisa do aplicativo nem de conta.",
+      title: "Fazer quebra-cabeça com foto, online e grátis | Phuzzles",
+      h1: "Transforme uma foto em quebra-cabeça e mande",
+      lede: "Quem abrir o seu link vê as peças embaralhadas, não a foto. O recado que você colocar embaixo só aparece quando a pessoa termina. Ela não precisa do app nem de conta.",
+      desc: "Transforme uma foto em quebra-cabeça e mande por um link. A pessoa monta no navegador, sem instalar nada. É para enviar, não para imprimir.",
+      howh: "Como transformar uma foto em quebra-cabeça",
+      s1: "Escolha uma foto. Ela é cortada em quadrado e dividida em 9 ou 16 peças.",
+      s2: "Escreva um recado para ficar embaixo, se quiser.",
+      s3: "Mande o link por WhatsApp, mensagem ou e-mail. Ele abre com as peças embaralhadas. Com tudo no lugar, aparecem a foto e o seu recado.",
+      qh: "Antes de começar",
+      q1: "É grátis?",
+      a1: "Sim. Criar, mandar e montar não custa nada.",
+      q2: "Precisa instalar alguma coisa?",
+      a2: "Não. Você cria aqui e a pessoa monta no navegador dela. Você entra com o Google; ela não precisa de conta.",
+      q3: "Dá para imprimir?",
+      a3: "Não. É um quebra-cabeça para mandar, não para recortar. Se quiser um de papelão, procure uma loja de fotos.",
+      q4: "Quantas peças tem?",
+      a4: "No navegador, 9 ou 16. No app, até 36.",
+      applead: "<b>Quer saber quando resolverem?</b> Faça no app: ele avisa assim que terminarem e diz quanto tempo levou. O app está em inglês.",
+      tell: "<b>Quer saber quando resolverem?</b> Instale o app no <a href=\"https://apps.apple.com/app/id6766833614?ct=make_done_de&amp;mt=8\">iPhone</a> ou <a href=\"https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&amp;referrer=utm_source%3Dphuzzles.app%26utm_medium%3Dmake_done_de\">Android</a> e entre com a mesma conta do Google. Ele avisa quando resolverem e diz quanto tempo levou. O app está em inglês.",
       gatewhy: "Entrar liga a sua conta à foto que você envia. É o único motivo de isso estar aqui: envio de foto sem autoria que gera um link público é a única coisa que não vamos construir.",
       signin: "Continuar com o Google",
       drophint: "Toque para escolher uma foto<br />Ela é cortada em quadrado",
@@ -315,9 +374,25 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       eGeneric: "Não deu para criar seu quebra-cabeça agora. Tente de novo em um minuto."
     },
     es: {
-      title: "Crea un rompecabezas con una foto | Phuzzles",
-      h1: "Manda una foto que tengan que armar",
-      lede: "Elige una foto, escribe la nota que va debajo y obtienes un enlace. Quien lo abra ve las piezas revueltas, no la foto, y tu nota solo aparece cuando termina. No necesita la app ni una cuenta.",
+      title: "Hacer un puzzle con una foto, online y gratis | Phuzzles",
+      h1: "Haz un puzzle con una foto y mándalo",
+      lede: "Quien abra tu enlace ve las piezas revueltas, no la foto. La nota que pongas debajo solo aparece cuando termina. No necesita la app ni una cuenta.",
+      desc: "Convierte una foto en un rompecabezas y mándalo con un enlace. Se arma en el navegador, sin instalar nada. Es para enviar, no para imprimir.",
+      howh: "Cómo convertir una foto en rompecabezas",
+      s1: "Elige una foto. Se recorta en cuadrado y se divide en 9 o 16 piezas.",
+      s2: "Escribe una nota para ponerla debajo, si quieres.",
+      s3: "Manda el enlace por WhatsApp, mensaje o correo. Se abre con las piezas revueltas. Cuando están todas en su sitio, aparecen la foto y tu nota.",
+      qh: "Antes de empezar",
+      q1: "¿Es gratis?",
+      a1: "Sí. Hacerlo, mandarlo y armarlo no cuesta nada.",
+      q2: "¿Hay que instalar algo?",
+      a2: "No. Lo haces aquí y la otra persona lo arma en su navegador. Tú inicias sesión con Google; ella no necesita cuenta.",
+      q3: "¿Se puede imprimir?",
+      a3: "No. Es un puzzle para mandar, no para recortar. Si lo quieres de cartón, pídelo en una tienda de fotos.",
+      q4: "¿Cuántas piezas tiene?",
+      a4: "En el navegador, 9 o 16. En la app, hasta 36.",
+      applead: "<b>¿Quieres saber cuándo lo resuelven?</b> Hazlo en la app: te avisa en cuanto terminan y te dice cuánto tardaron. La app está en inglés.",
+      tell: "<b>¿Quieres saber cuándo lo resuelven?</b> Instala la app en <a href=\"https://apps.apple.com/app/id6766833614?ct=make_done_de&amp;mt=8\">iPhone</a> o <a href=\"https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&amp;referrer=utm_source%3Dphuzzles.app%26utm_medium%3Dmake_done_de\">Android</a> y entra con la misma cuenta de Google. Te avisa cuando lo resuelven y te dice cuánto tardaron. La app está en inglés.",
       gatewhy: "Iniciar sesión deja tu cuenta detrás de la foto que subes. Esa es la única razón por la que está aquí: subir una foto sin autor y que genere un enlace público es lo único que no vamos a construir.",
       signin: "Continuar con Google",
       drophint: "Toca para elegir una foto<br />Se recorta en cuadrado",
@@ -351,9 +426,25 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       eGeneric: "No se pudo crear tu rompecabezas ahora. Inténtalo de nuevo en un minuto."
     },
     fr: {
-      title: "Créez un puzzle à partir d'une photo | Phuzzles",
-      h1: "Envoyez une photo qu'il faut reconstituer",
-      lede: "Choisissez une photo, écrivez le mot qui se glisse dessous, et vous obtenez un lien. Celui qui l'ouvre voit des pièces mélangées, pas la photo — et votre mot n'apparaît qu'une fois le puzzle fini. Ni appli ni compte de son côté.",
+      title: "Faire un puzzle avec une photo, gratuit et en ligne | Phuzzles",
+      h1: "Transformez une photo en puzzle et envoyez-la",
+      lede: "La personne qui ouvre votre lien voit des pièces mélangées, pas la photo. Le mot glissé dessous n’apparaît qu’une fois le puzzle fini. Elle n’a besoin ni de l’appli ni d’un compte.",
+      desc: "Transformez une photo en puzzle et envoyez-la par un lien. Il se résout dans le navigateur, sans rien installer. Pour envoyer, pas pour imprimer.",
+      howh: "Comment transformer une photo en puzzle",
+      s1: "Choisissez une photo. Elle est recadrée en carré et découpée en 9 ou 16 pièces.",
+      s2: "Écrivez un mot à glisser dessous, si vous voulez.",
+      s3: "Envoyez le lien par SMS, WhatsApp ou e-mail. Il s’ouvre avec les pièces mélangées. Une fois tout remis en place, la photo et votre mot apparaissent.",
+      qh: "Avant de commencer",
+      q1: "C’est gratuit ?",
+      a1: "Oui. Le créer, l’envoyer et le résoudre ne coûte rien.",
+      q2: "Faut-il installer quelque chose ?",
+      a2: "Non. Vous le créez ici et l’autre personne le résout dans son navigateur. Vous vous connectez avec Google ; elle n’a pas besoin de compte.",
+      q3: "Peut-on l’imprimer ?",
+      a3: "Non. C’est un puzzle à envoyer, pas à découper. Pour un puzzle en carton, voyez plutôt un service de tirage photo.",
+      q4: "Combien de pièces ?",
+      a4: "9 ou 16 dans un navigateur. Jusqu’à 36 dans l’appli.",
+      applead: "<b>Envie de savoir quand il est résolu ?</b> Créez-le dans l’appli : elle vous prévient dès que c’est fini et vous dit en combien de temps. L’appli est en anglais.",
+      tell: "<b>Envie de savoir quand il est résolu ?</b> Installez l’appli sur <a href=\"https://apps.apple.com/app/id6766833614?ct=make_done_de&amp;mt=8\">iPhone</a> ou <a href=\"https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&amp;referrer=utm_source%3Dphuzzles.app%26utm_medium%3Dmake_done_de\">Android</a> et connectez-vous avec le même compte Google. Elle vous prévient quand c’est fini et vous dit en combien de temps. L’appli est en anglais.",
       gatewhy: "La connexion met votre compte derrière la photo que vous envoyez. C'est la seule raison de sa présence : un envoi de photo sans auteur qui produit un lien public est la seule chose que nous ne construirons pas.",
       signin: "Continuer avec Google",
       drophint: "Touchez pour choisir une photo<br />Elle est recadrée en carré",
@@ -387,9 +478,25 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       eGeneric: "Impossible de créer votre puzzle pour l'instant. Réessayez dans une minute."
     },
     de: {
-      title: "Mach ein Puzzle aus einem Foto | Phuzzles",
-      h1: "Schick ein Foto, das erst zusammengesetzt werden muss",
-      lede: "Such ein Foto aus, schreib die Nachricht, die darunter liegt, und du bekommst einen Link. Wer ihn öffnet, sieht gemischte Teile statt des Fotos — und deine Nachricht erscheint erst, wenn das Puzzle fertig ist. Ohne App, ohne Konto.",
+      title: "Puzzle aus Foto erstellen, online und kostenlos | Phuzzles",
+      h1: "Mach aus einem Foto ein Puzzle und verschick es",
+      lede: "Wer deinen Link öffnet, sieht gemischte Teile statt des Fotos. Die Nachricht darunter erscheint erst, wenn das Puzzle fertig ist. Dafür braucht es weder die App noch ein Konto.",
+      desc: "Wandle ein Foto in ein Puzzle um und verschick es als Link. Gelöst wird es im Browser, ohne Installation. Zum Verschicken, nicht zum Ausdrucken.",
+      howh: "Bild in ein Puzzle umwandeln: so geht es",
+      s1: "Such ein Foto aus. Es wird quadratisch zugeschnitten und in 9 oder 16 Teile zerlegt.",
+      s2: "Schreib eine Nachricht, die darunter liegt, wenn du magst.",
+      s3: "Verschick den Link per WhatsApp, SMS oder E-Mail. Er öffnet sich mit gemischten Teilen. Liegen alle richtig, erscheinen das Foto und deine Nachricht.",
+      qh: "Bevor du anfängst",
+      q1: "Ist das kostenlos?",
+      a1: "Ja. Erstellen, Verschicken und Lösen kosten nichts.",
+      q2: "Muss man etwas installieren?",
+      a2: "Nein. Du machst es hier, gelöst wird es im Browser. Du meldest dich mit Google an, die andere Person braucht kein Konto.",
+      q3: "Kann man es ausdrucken?",
+      a3: "Nein. Das ist ein Puzzle zum Verschicken, nicht zum Ausschneiden. Ein gedrucktes Puzzle bekommst du bei einem Fotodienst.",
+      q4: "Wie viele Teile hat es?",
+      a4: "Im Browser 9 oder 16. In der App bis zu 36.",
+      applead: "<b>Willst du wissen, wann es gelöst ist?</b> Mach es in der App. Sie meldet sich, sobald es fertig ist, und sagt dir, wie lange es gedauert hat. Die App ist auf Englisch.",
+      tell: "<b>Willst du wissen, wann es gelöst ist?</b> Hol dir die App für <a href=\"https://apps.apple.com/app/id6766833614?ct=make_done_de&amp;mt=8\">iPhone</a> oder <a href=\"https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&amp;referrer=utm_source%3Dphuzzles.app%26utm_medium%3Dmake_done_de\">Android</a> und melde dich mit demselben Google-Konto an. Sie sagt dir, wann es gelöst ist und wie lange es gedauert hat. Die App ist auf Englisch.",
       gatewhy: "Die Anmeldung stellt dein Konto hinter das Foto, das du hochlädst. Das ist der einzige Grund dafür: ein Foto-Upload ohne Urheber, der einen öffentlichen Link erzeugt, ist das Einzige, was wir nicht bauen.",
       signin: "Weiter mit Google",
       drophint: "Tippen, um ein Foto zu wählen<br />Es wird quadratisch zugeschnitten",
@@ -434,12 +541,13 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
     if (html) el.innerHTML = v; else el.textContent = v;
   };
   byId("mk-h1", "h1"); byId("mk-lede", "lede"); byId("mk-gatewhy", "gatewhy");
+  ["howh", "s1", "s2", "s3", "qh", "q1", "a1", "q2", "a2", "q3", "a3", "q4", "a4"].forEach(function (k) { byId("mk-" + k, k); });
   byId("signin", "signin"); byId("drop-hint", "drophint", true); byId("again", "again");
   byId("mk-notelabel", "notelabel"); byId("mk-chars", "chars"); byId("cuts-label", "cuts"); byId("mk-cutsnote", "cutsnote");
   byId("make", "make"); byId("mk-doneh2", "doneh2"); byId("mk-donelede", "donelede");
   byId("copy", "copy"); byId("share", "share"); byId("open", "open"); byId("another", "another");
   byId("mk-l1", "l1"); byId("mk-l2", "l2"); byId("mk-l3", "l3"); byId("mk-l4", "l4");
-  byId("mk-l5", "l5", true);
+  byId("mk-l5", "l5", true); byId("mk-tell", "tell", true);
   var note = document.getElementById("note"); if (note && D.noteph) note.placeholder = D.noteph;
   var prev = document.getElementById("preview"); if (prev && D.previewlabel) prev.setAttribute("aria-label", D.previewlabel);
   var cuts = document.getElementById("cuts");
@@ -692,7 +800,8 @@ $("another").onclick = () => {
 .getapp .stores img.gp{height:64px;margin:-10px -8px}
 </style>
 <div class="getapp">
-  <p>You can build one here in the browser. <b>The app adds the part that matters</b> &mdash; send it to someone, and watch when they solve it.</p>
+  <p id="mk-applead"><b>Willst du wissen, wann es gelöst ist?</b> Mach es in der App. Sie meldet sich, sobald es fertig ist, und sagt dir, wie lange es gedauert hat. Die App ist auf Englisch.</p>
+  <script>(function () { var e = document.getElementById("mk-applead"), v = window.MKT && window.MKT("applead", null); if (e && v) e.innerHTML = v; })();</script>
   <div class="stores">
     <a href="https://apps.apple.com/app/id6766833614?ct=make_de" target="_blank" rel="noopener"><img src="/app-store-badge.svg" alt="Download on the App Store"></a>
     <a href="https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&amp;referrer=utm_source%3Dphuzzles.app%26utm_medium%3Dmake_de" target="_blank" rel="noopener"><img class="gp" src="/google-play-badge.png" alt="Get it on Google Play"></a>
