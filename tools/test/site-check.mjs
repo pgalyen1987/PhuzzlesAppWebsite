@@ -11,7 +11,7 @@
 // where one after another took 103 s. Lines therefore print in the order they finish.
 // Written in the 2026-10-05 fix run, from the before/after harness that showed each of these fixes.
 import { createRequire } from "node:module";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -346,7 +346,7 @@ try {
     const { ctx, p, seen } = await open(browser, { realSdk: true });
     const bad = {};
     for (const path of ["/", "/privacy", "/terms", "/child-safety", "/delete-account", "/request-data-deletion", "/reset-password", "/get/", "/today/", "/mini/", "/p/poster/",
-      "/make/", "/es/make/", "/fr/make/", "/de/make/", "/pt/make/", "/ja/make/", "/imessage-picture-puzzle", "/digital-valentine-card"]) {
+      "/make/", "/es/make/", "/fr/make/", "/de/make/", "/pt/make/", "/ja/make/", "/imessage-picture-puzzle", "/digital-valentine-card", "/hidden-message-puzzle"]) {
       const r = await p.goto("https://phuzzles.app" + path, { waitUntil: "load" }).catch(() => null);
       await p.waitForTimeout(300);
       const wide = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1).catch(() => null);
@@ -363,6 +363,12 @@ try {
     noErrors.push(...seen.errors);
     await ctx.close();
   });
+  // A page in Spanish sends people to the Spanish maker. On 2026-12-28 thirteen translated pages sent them to the English one.
+  {
+    const wrong = ["es", "fr", "pt", "de", "ja"].flatMap((l) => readdirSync(join(ROOT, l)).filter((f) => f.endsWith(".html"))
+      .filter((f) => /href="(https:\/\/phuzzles\.app)?\/make\//.test(readFileSync(join(ROOT, l, f), "utf8"))).map((f) => `${l}/${f}`));
+    check("translated pages link to the maker in their own language", wrong.length === 0, wrong);
+  }
   // Facebook reads og:url as a page's real address: it follows it and files the share there. On the two pages a
   // shared puzzle link lands on, that tag named the address WITHOUT the puzzle id, so a card shared there would
   // have opened "no puzzle here". With no og:url, the address that was shared, id and all, is the real one.

@@ -7,7 +7,7 @@ CHROME=$(command -v google-chrome || command -v chromium)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 # Name the cards to draw (./make-og-cards.sh valentine) or draw them all.
-[ $# -gt 0 ] || set -- pregnancy gender birthday puppy trip christmas engagement valentine imessage daily today solve plus press
+[ $# -gt 0 ] || set -- pregnancy gender birthday puppy trip christmas engagement valentine imessage hidden daily today solve plus press
 for k in "$@"; do
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
     --window-size=1200,630 --virtual-time-budget=6000 \
