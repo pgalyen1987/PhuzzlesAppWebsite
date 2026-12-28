@@ -104,6 +104,8 @@
 .streak b{color:var(--accent)}
 .streak .missed{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
   .pitch b{color:var(--text);font-weight:600}
+  /* The one reason to take the app, under its button. Smaller than the pitch by the type scale's fine step. */
+  .why{margin:8px auto 0;max-width:34ch;color:var(--muted);font-size:13px;line-height:1.5;text-wrap:balance}
   .stores{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:18px}
   .stores a{display:block;border-radius:8px}
   .stores img{display:block;height:44px;width:auto}
@@ -189,6 +191,8 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       </div>
       <p class="streak hidden" id="won-streak"></p>
       <p class="pitch"><b>Phuzzles</b> turns a photo into a puzzle you send. They solve it to see the picture and your message.</p>
+      <a class="btn hidden" id="cta-app" href="#">Get the app to send one back</a>
+      <p class="why hidden" id="won-why">It tells you the moment yours is solved, and how long it took.</p>
       <a class="btn" id="cta-make" href="#">Send one back</a>
       <div class="stores hidden" id="won-stores"></div>
       <div class="foot" id="won-foot">Free on iPhone and Android, with ads.</div>
@@ -264,6 +268,10 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       pitch: "<b>Phuzzles</b>は写真を、送れるパズルに変えます。相手はそれを解いて、写真とあなたのメッセージを見ます。",
       ctaMakeDefault: "お返しを送る",
       ctaMakeOfficial: "自分の写真で作る",
+      ctaApp: "アプリを入れてお返しを送る",
+      ctaAppOfficial: "アプリを入れて自分の写真で作る",
+      whyApp: "あなたのパズルが解かれた瞬間と、かかった時間を知らせます。",
+      ctaMakeWeb: "またはブラウザで作る",
       wonFootDefault: "iPhoneとAndroidで無料。広告つき。",
       wonFootOfficial: "毎日アメリカ東部時間11:00に新作が出ます：<a href=\"/today/\">phuzzles.app/today</a><br>アプリはiPhoneとAndroidで無料、広告つき。",
       shareToday: "今日のパズルをシェア",
@@ -307,6 +315,10 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       pitch: "<b>Phuzzles</b> transforme une photo en un puzzle que vous envoyez. On le résout pour découvrir l'image et votre message.",
       ctaMakeDefault: "Renvoyez-en un",
       ctaMakeOfficial: "Créez-en un avec votre photo",
+      ctaApp: "Installez l'appli pour en renvoyer un",
+      ctaAppOfficial: "Installez l'appli pour créer le vôtre",
+      whyApp: "Elle vous prévient dès que le vôtre est résolu, et en combien de temps.",
+      ctaMakeWeb: "Ou créez-en un dans votre navigateur",
       wonFootDefault: "Gratuit sur iPhone et Android, avec publicités.",
       wonFootOfficial: "Un nouveau chaque jour à 11h00 (heure de l'Est des États-Unis) : <a href=\"/today/\">phuzzles.app/today</a><br>L'appli est gratuite sur iPhone et Android, avec publicités.",
       shareToday: "Partager le puzzle du jour",
@@ -350,6 +362,10 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       pitch: "<b>Phuzzles</b> convierte una foto en un rompecabezas que puedes enviar. Lo resuelven para ver la imagen y tu mensaje.",
       ctaMakeDefault: "Envía uno de vuelta",
       ctaMakeOfficial: "Crea uno con tu foto",
+      ctaApp: "Instala la app para enviar uno de vuelta",
+      ctaAppOfficial: "Instala la app para crear el tuyo",
+      whyApp: "Te avisa en cuanto resuelven el tuyo, y cuánto tardaron.",
+      ctaMakeWeb: "O crea uno en tu navegador",
       wonFootDefault: "Gratis en iPhone y Android, con anuncios.",
       wonFootOfficial: "Uno nuevo cada día a las 11:00 (hora del Este de EE. UU.): <a href=\"/today/\">phuzzles.app/today</a><br>La app es gratis en iPhone y Android, con anuncios.",
       shareToday: "Comparte el rompecabezas de hoy",
@@ -393,6 +409,10 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       pitch: "<b>Phuzzles</b> macht aus einem Foto ein Puzzle, das du verschickst. Man löst es, um das Bild und deine Nachricht zu sehen.",
       ctaMakeDefault: "Schick eins zurück",
       ctaMakeOfficial: "Mach eins mit deinem Foto",
+      ctaApp: "Hol dir die App und schick eins zurück",
+      ctaAppOfficial: "Hol dir die App und mach dein eigenes",
+      whyApp: "Sie sagt dir sofort, wenn deins gelöst ist, und wie lange es gedauert hat.",
+      ctaMakeWeb: "Oder mach eins im Browser",
       wonFootDefault: "Kostenlos für iPhone und Android, mit Werbung.",
       wonFootOfficial: "Jeden Tag ein neues um 11:00 Uhr (US-Ostküstenzeit): <a href=\"/today/\">phuzzles.app/today</a><br>Die App ist kostenlos für iPhone und Android, mit Werbung.",
       shareToday: "Das heutige Puzzle teilen",
@@ -436,6 +456,10 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       pitch: "<b>Phuzzles</b> transforma uma foto em um quebra-cabeça que você manda. A pessoa resolve para ver a imagem e a sua mensagem.",
       ctaMakeDefault: "Mande um de volta",
       ctaMakeOfficial: "Faça um com a sua foto",
+      ctaApp: "Baixe o app para mandar um de volta",
+      ctaAppOfficial: "Baixe o app para fazer o seu",
+      whyApp: "Ele avisa na hora em que resolvem o seu, e quanto tempo levaram.",
+      ctaMakeWeb: "Ou faça um no navegador",
       wonFootDefault: "Grátis no iPhone e no Android, com anúncios.",
       wonFootOfficial: "Um novo todo dia às 11:00 (horário do leste dos EUA): <a href=\"/today/\">phuzzles.app/today</a><br>O app é grátis no iPhone e no Android, com anúncios.",
       shareToday: "Compartilhar o quebra-cabeça de hoje",
@@ -819,6 +843,26 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
     cta.href = "/make/?utm_source=solved&utm_medium=web_solver" + (official ? "&from=potd" : "");
     cta.onclick = function(){ ev("make_click", { from: "solved" }); };
 
+    // ON A PHONE THE APP COMES FIRST AGAIN (2026-12-27). On 11-17 the maker took first place, on the argument
+    // above. What GA4 counted either side of that date (marketing-baseline/2026-12-06-maker-and-solved-screen.md):
+    // 20 solves -> 2 store taps with the store first; 16 solves -> 0 store taps, 1 maker tap, 1 archive tap with
+    // the maker first. Far too few to call (Fisher p = 0.49), so this is a decision, not a result: the goal is
+    // installs, the maker ends at a Google sign-in that a chat app's built-in browser is not expected to
+    // complete, and a puzzle made on the web never tells its sender it was solved, which is the thing the app
+    // does. So a phone gets ONE button, to its own store, in the same tab, labelled with what it is for. The
+    // maker stays, second. A laptop is unchanged: it cannot install, so the maker is the thing it can do.
+    // store_click keeps from:"solved", so the series before and after this date stays one series.
+    if (PHONE) {
+      var app = document.getElementById("cta-app"), why = document.getElementById("won-why");
+      app.textContent = official ? T("ctaAppOfficial","Get the app to make your own") : T("ctaApp","Get the app to send one back");
+      app.href = IOS ? appStoreFrom("solved") : playWith(ref);
+      app.onclick = function(){ ev("store_click", { from: "solved", store: IOS ? "app_store" : "google_play" }); };
+      why.textContent = T("whyApp","It tells you the moment yours is solved, and how long it took.");
+      app.classList.remove("hidden"); why.classList.remove("hidden");
+      cta.classList.add("ghost");
+      cta.textContent = T("ctaMakeWeb","Or make one in your browser");
+    }
+
     // MEASURED 2026-11-12 (GA4, 30 days): 16 people solved a puzzle here and 3 clicked a store
     // button. Installing an app is a large ask ten seconds after a thirty-second puzzle, and until
     // now it was the ONLY thing offered to someone who solved a friend's link. /daily/ now holds
@@ -833,10 +877,9 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       more.onclick = function(){ ev("archive_click", { from: "solved" }); };
       cta.insertAdjacentElement("afterend", more);
     }
-    // The app is still the business, so both badges stay — but under the two things a visitor can do
-    // right now, on every device. Hiding the maker on desktop left a desktop solver a phone-app badge
-    // and nothing else, which is the one visitor who certainly cannot act on it.
-    badges("won-stores", playWith(ref), "solved");
+    // A laptop gets both badges under the things it can do right now, because the phone it will install on
+    // could be either. A phone already has its own store's button above, and the other store is no use to it.
+    if (!PHONE) badges("won-stores", playWith(ref), "solved");
     ev("puzzle_solved_web", { swaps: moves, fewest: fewest, pieces: pieces });
     // Tell the sender: a link puzzle has no receiver in the app, so without this nobody would know it
     // was solved. The function only acts on puzzles shared by link and caps pushes per puzzle.

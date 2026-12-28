@@ -313,9 +313,32 @@ try {
     const solved = await solveByClicking(p);
     await p.waitForTimeout(600);
     const href = await p.getAttribute('#won-stores a[data-store="app_store"]', "href").catch(() => null);
-    check("solved: the App Store badge carries ct=solve_solved", solved && tagged(href, "solve_solved"), { solved, href });
+    check("solved on a laptop: the App Store badge carries ct=solve_solved", solved && tagged(href, "solve_solved"), { solved, href });
     noErrors.push(...seen.errors);
     await ctx.close();
+
+    // A phone leads with its own store (2026-12-27): one button, in the same tab, with the tags the badges carried,
+    // so installs from a solved puzzle stay one series in both stores' reports. The maker is second, and there is
+    // no badge for the store that phone cannot use.
+    const PIXEL = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+    const play = "https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&referrer=" + encodeURIComponent("utm_source=puzzle_link&utm_medium=web_solver");
+    for (const [name, ua, right] of [["an iPhone", IPHONE, (h) => tagged(h, "solve_solved")], ["an Android phone", PIXEL, (h) => h === play]]) {
+      const v = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) }, ua });
+      await v.p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
+      await v.p.waitForTimeout(1500);
+      const done = await solveByClicking(v.p);
+      await v.p.waitForTimeout(600);
+      const s = await v.p.evaluate(() => {
+        const shown = (e) => !!e && !e.classList.contains("hidden") && e.getClientRects().length > 0;
+        const acts = [...document.querySelectorAll("#won a.btn, #won button.btn")].filter(shown);
+        return { ids: acts.map((a) => a.id), href: acts[0] ? acts[0].href : null, target: acts[0] ? acts[0].target : null,
+          why: shown(document.getElementById("won-why")), badges: document.querySelectorAll("#won-stores a").length };
+      });
+      check(`solved on ${name}: its own store first and tagged, the maker second, no badges`,
+        done && s.ids[0] === "cta-app" && s.ids[1] === "cta-make" && right(s.href) && !s.target && s.why && s.badges === 0, { done, ...s });
+      noErrors.push(...v.seen.errors);
+      await v.ctx.close();
+    }
   }
   {
     const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) } });
