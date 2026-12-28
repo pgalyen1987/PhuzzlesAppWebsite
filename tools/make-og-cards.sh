@@ -6,7 +6,9 @@ cd "$(dirname "$0")"
 CHROME=$(command -v google-chrome || command -v chromium)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-for k in pregnancy gender birthday puppy trip christmas engagement daily today solve plus press; do
+# Name the cards to draw (./make-og-cards.sh valentine) or draw them all.
+[ $# -gt 0 ] || set -- pregnancy gender birthday puppy trip christmas engagement valentine imessage daily today solve plus press
+for k in "$@"; do
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
     --window-size=1200,630 --virtual-time-budget=6000 \
     --screenshot="$TMP/$k.png" "file://$PWD/og-card.html?k=$k" 2>/dev/null

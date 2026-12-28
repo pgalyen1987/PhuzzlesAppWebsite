@@ -357,7 +357,8 @@ try {
   {
     const { ctx, p, seen } = await open(browser, { realSdk: true });
     const bad = {};
-    for (const path of ["/", "/privacy", "/terms", "/child-safety", "/delete-account", "/request-data-deletion", "/reset-password", "/get/", "/today/", "/mini/", "/p/poster/"]) {
+    for (const path of ["/", "/privacy", "/terms", "/child-safety", "/delete-account", "/request-data-deletion", "/reset-password", "/get/", "/today/", "/mini/", "/p/poster/",
+      "/make/", "/imessage-picture-puzzle", "/digital-valentine-card"]) {
       const r = await p.goto("https://phuzzles.app" + path, { waitUntil: "load" }).catch(() => null);
       await p.waitForTimeout(300);
       const wide = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1).catch(() => null);

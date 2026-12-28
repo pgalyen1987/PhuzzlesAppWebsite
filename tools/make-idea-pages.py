@@ -55,7 +55,10 @@ running the generator -- and why the sandbox check that matters is that the gene
 COVERAGE GAP: three of the seven live idea pages -- gender-reveal-puzzle, christmas-gift-reveal-puzzle
 and engagement-announcement-puzzle -- are NOT built here. This generator will not touch them, but it
 also will not carry an index.html head change into them. They drift on their own."""
-import re, html, pathlib
+import re, html, pathlib, sys
+
+# Name the pages to write (python3 tools/make-idea-pages.py digital-valentine-card) and the rest are left alone.
+ONLY = set(sys.argv[1:])
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 src = (ROOT / "index.html").read_text()
@@ -123,10 +126,15 @@ EXTRA_CSS = """
 """
 
 FROM = {"pregnancy-announcement-puzzle": "pregnancy", "birthday-puzzle": "birthday",
-        "new-puppy-puzzle": "puppy", "surprise-trip-puzzle": "trip"}
+        "new-puppy-puzzle": "puppy", "surprise-trip-puzzle": "trip",
+        "digital-valentine-card": "valentine", "imessage-picture-puzzle": "imessage"}
 
-def page(slug, title, desc, h1, lede, body, og_image, alts=()):
-    h = head[:style_end] + EXTRA_CSS + head[style_end:]
+# crumb: the breadcrumb when the slug does not read as words. try_html, css: this page's own first block.
+# ct: the App Store campaign token. banner: Apple's "Get" bar at the top of the page in Safari on an iPhone.
+def page(slug, title, desc, h1, lede, body, og_image, alts=(), crumb=None, try_html=None, css="", ct=None, banner=False):
+    if ONLY and slug not in ONLY: return
+    h = head[:style_end] + EXTRA_CSS + css + head[style_end:]
+    if banner: h = h.replace("  <title>", '  <meta name="apple-itunes-app" content="app-id=6766833614" />\n  <title>', 1)
     h = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", h)
     h = re.sub(r'<meta name="description" content="[^"]*" />', f'<meta name="description" content="{html.escape(desc)}" />', h)
     h = re.sub(r'<link rel="canonical" href="[^"]*" />', f'<link rel="canonical" href="https://phuzzles.app/{slug}" />', h)
@@ -150,8 +158,8 @@ def page(slug, title, desc, h1, lede, body, og_image, alts=()):
     h = h.replace('  <link rel="preload" as="image" href="/img/puffin-960.jpg" />\n', "")
     # A per-page breadcrumb so the intent pages show "Phuzzles › <page>" in search,
     # not a bare URL. The crumb is the slug read as words; nothing invented.
-    crumb = slug.replace("-", " ")
-    crumb = crumb[0].upper() + crumb[1:]
+    words = slug.replace("-", " ")
+    crumb = crumb or words[0].upper() + words[1:]
     breadcrumb = ('  <script type="application/ld+json">{"@context":"https://schema.org",'
         '"@type":"BreadcrumbList","itemListElement":['
         '{"@type":"ListItem","position":1,"name":"Phuzzles","item":"https://phuzzles.app/"},'
@@ -165,7 +173,8 @@ def page(slug, title, desc, h1, lede, body, og_image, alts=()):
         </div>
         <p class="price">Free, with ads. <a href="/">How Phuzzles works</a></p>
 """.replace("{slug}", slug)
-    try_block = """      <div class="try">
+    if ct: stores = stores.replace("/app/id6766833614", f"/app/id6766833614?ct={ct}")
+    try_block = try_html or """      <div class="try">
         <a href="/today/?from={from}">Solve today's puzzle</a>
         <a href="/make/?from={from}">Make one now</a>
         <p>Try one before you send one. It works like the one you would send, and there is nothing
@@ -217,7 +226,7 @@ FORWARD = """  <script>
   </script>
 """
 
-SEND = """        <li><b>Send it.</b> Pick someone who has Phuzzles by their username, or start a group and send one puzzle to the whole family; everyone gets the same puzzle. Or send it as a link, from an iPhone or from Android, that opens in any phone's browser, so the person you send it to doesn't need the app.</li>
+SEND = """        <li><b>Send it.</b> Pick someone who has Phuzzles by their username, or start a group and send one puzzle to the whole family; everyone gets the same puzzle. Or send it as a link, from an iPhone or from Android, that opens in any phone's browser, so the person you send it to doesn't need the app. In a browser the board stops at 4&times;4. <a href="/imessage-picture-puzzle">How to send one on iMessage</a></li>
         <li><b>Wait.</b> You get a notification when it's solved.</li>
 """
 KEPT = """      <h2>Worth knowing</h2>
@@ -285,3 +294,70 @@ page("surprise-trip-puzzle",
       <p>There is no scheduled send and no timer: a puzzle goes the moment you send it. If it has to land on a particular morning, send it that morning.</p>
 """ + KEPT, og_image="og-trip.jpg",
      alts=(("ja", "ja/surprise-ryokou-puzzle"),))
+
+ROW = """
+    .try .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .try .badge { border: 0; border-radius: 8px; padding: 0; }
+    .try .badge img { height: 44px; width: auto; }
+"""
+
+# Written 2026-12-28 for a search we already showed up for with nothing to say: Google was putting the homepage 9th
+# for "how to send puzzle pictures on imessage", and its suggestions carry six wordings of the same question.
+page("imessage-picture-puzzle",
+     "How to send a picture puzzle on iMessage | Phuzzles",
+     "Turn a photo into a puzzle and drop it in the chat as a link. They put it back together in their browser, so it works on a green bubble too. Free.",
+     "How to send a picture puzzle on iMessage",
+     "Messages can't scramble a photo on its own. Make the puzzle in Phuzzles and drop it in the chat as a link: they drag your picture back together in their browser, and your note is waiting underneath.",
+     """      <h2>On your iPhone</h2>
+      <ol>
+        <li><b>Pick a photo.</b> Open Phuzzles (the first time, you make an account), tap Send, and choose one or take one.</li>
+        <li><b>Tap &ldquo;Send as a link.&rdquo;</b> It's on the next screen. You don't have to add them as a friend first.</li>
+        <li><b>Write the note and pick the size.</b> The note is up to 200 characters and stays hidden until the picture is whole. 3&times;3 is quick. 4&times;4 takes some looking, and it's as big as a board gets in a browser.</li>
+        <li><b>Send it, then tap Messages.</b> The share sheet comes up with the link already in it. Pick the chat.</li>
+      </ol>
+      <h2>On a Mac, or without the app</h2>
+      <p>Go to <a href="/make/?from=imessage">phuzzles.app/make</a> and sign in with Google. Choose a photo, write the note, press Make the link, and copy it into the chat.</p>
+      <h2>What they see</h2>
+      <p>A link, never the photo. The preview is the same for every puzzle, so nobody gets yours early by glancing at the chat. They open it, drag the pieces into place or tap two to swap them, and when the picture is whole your note is there with it.</p>
+      <p>In a group chat one link is enough. Everybody gets their own board, so the fastest person doesn't spoil it for the rest.</p>
+      <h2>What it won't do</h2>
+      <p>It doesn't play inside the message bubble. There is no iMessage app here, only a link that opens in the browser, which is also why it works in a green-bubble chat, on Android and in WhatsApp.</p>
+      <h2>Worth knowing</h2>
+      <p>Anyone who has the link can open the puzzle, including anyone it gets forwarded to. It isn't on the public Feed, and the link doesn't expire. Delete the puzzle in the app and its photo goes too.</p>
+""", og_image="og-imessage.jpg", crumb="iMessage picture puzzle", css=ROW, ct="imessage", banner=True,
+     try_html="""      <div class="try">
+        <div class="row">
+          <a class="badge" href="https://apps.apple.com/app/id6766833614?ct=imessage_top" target="_blank" rel="noopener"><img src="/app-store-badge.svg" alt="Download on the App Store" /></a>
+          <a href="/make/?from=imessage">Make one in your browser</a>
+        </div>
+        <p>Free, with ads. The app tells you when somebody finishes it. In the browser you sign in with
+          Google first, and the link works the same way.</p>
+      </div>
+""")
+
+page("digital-valentine-card",
+     "A free digital valentine card they have to solve | Phuzzles",
+     "Send a valentine as a photo puzzle. They put the picture back together, then your note appears. Free, sent as a link, nothing for them to install.",
+     "A digital valentine they have to solve",
+     "You pick a photo and write a note. Phuzzles cuts up the photo, hides the note under it, and gives you a link. Whoever opens it can't read a word until they've put the picture back together, in their browser, with nothing to install.",
+     """      <h2>How to do it</h2>
+      <ol>
+        <li><b>Skip the hearts.</b> Anybody could have sent hearts. Use a photo only the two of you would get: the tent that leaked, or the dog on your side of the bed.</li>
+        <li><b>Write the note.</b> Up to 200 characters, hidden until the puzzle is solved. Stuck? Say what happened five minutes after the photo was taken.</li>
+        <li><b>Pick the size.</b> 3&times;3 if they'll open it at work. 4&times;4 if you want them to sit down with it, and that's as big as it gets in a browser.</li>
+        <li><b>Send it.</b> As a link, <a href="/imessage-picture-puzzle">in iMessage</a> or wherever you two talk. If they have Phuzzles, you can send it to their username instead.</li>
+        <li><b>Wait.</b> Send it from the app and you get a notification when they finish.</li>
+      </ol>
+      <p class="tip">Want it there on the morning of the 14th? There's no scheduled send, but the link doesn't expire. Make it the night before, keep the link in your notes, and paste it when you wake up.</p>
+      <h2>It doesn't have to be romantic</h2>
+      <p>Photograph the valentine your kid made and send it to the grandparents, with the kid's own words as the note. Or drop one link in the group chat: everybody gets their own board.</p>
+""" + KEPT, og_image="og-valentine.jpg", css=ROW, ct="valentine", banner=True,
+     try_html="""      <div class="try">
+        <div class="row">
+          <a href="/make/?from=valentine">Make one now</a>
+          <a href="/today/?from=valentine">Solve today's puzzle</a>
+        </div>
+        <p>Making one takes a Google sign-in and a photo. Opening one takes neither, so try today's
+          first if you want to see what they'll get.</p>
+      </div>
+""")
