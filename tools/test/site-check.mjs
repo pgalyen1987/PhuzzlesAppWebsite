@@ -92,8 +92,8 @@ function restAnswer(scen, url) {
 
 // One private context. scen: stub Firebase with it; realSdk: load Google's SDK, with sign-up answered "busy" here or
 // cut off; gtag: load the real gtag.js (its collect hits are still answered here).
-async function open(browser, { scen = null, realSdk = false, signUp = "block", gtag = false, ua = null } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: false, ...(ua ? { userAgent: ua } : {}) });
+async function open(browser, { scen = null, realSdk = false, signUp = "block", gtag = false, ua = null, still = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: false, ...(ua ? { userAgent: ua } : {}), ...(still ? { reducedMotion: "reduce" } : {}) });
   const p = await ctx.newPage();
   const seen = { collect: [], errors: [], storage: [], pages: [] };
   p.on("pageerror", (e) => seen.errors.push(String(e.message).slice(0, 160)));
@@ -345,7 +345,33 @@ try {
           why: shown(document.getElementById("won-why")), badges: document.querySelectorAll("#won-stores a").length };
       });
       check(`solved on ${name}: its own store first and tagged, the maker second, no badges`,
-        done && s.ids[0] === "cta-app" && s.ids[1] === "cta-make" && right(s.href) && !s.target && s.why && s.badges === 0, { done, ...s });
+        done && s.ids[0] === "cta-app" && s.ids[1] === "cta-make" && right(s.href) && !s.target && s.why && s.badges === 0 && !(await v.p.innerText("#won")).includes("move too"), { done, ...s });
+      noErrors.push(...v.seen.errors);
+      await v.ctx.close();
+    });
+  }
+  // A GIF puzzle (Android 1.4.9 sends them) moves on the board and at the reveal. "Yours can move too" is said where
+  // the app can make one: not on an iPhone. Someone who asks their device for less motion gets the still copy.
+  {
+    const GIF = { ...link(BUCKET + "puzzles%2Fuid1%2Fa.gif?alt=media&token=t-1"), thumbnailUrl: BUCKET + "thumbnails%2Fuid1%2Fa.jpg?alt=media&token=t-2", mediaType: "gif" };
+    const UA = { laptop: null, iPhone: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+      "Android phone": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" };
+    for (const [name, still] of [["laptop", false], ["iPhone", false], ["Android phone", false], ["laptop", true]]) job(async () => {
+      const v = await open(browser, { scen: { auth: "ok", doc: GIF }, ua: UA[name], still });
+      await v.p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
+      await v.p.waitForTimeout(1500);
+      const board = await v.p.evaluate(() => ({ pic: getComputedStyle(document.querySelector("#board .tile")).backgroundImage, sub: document.getElementById("game-sub").textContent }));
+      const done = await solveByClicking(v.p);
+      await v.p.waitForTimeout(600);
+      const s = await v.p.evaluate(() => { const shown = (e) => !!e && !e.classList.contains("hidden") && e.getClientRects().length > 0;
+        const links = [document.getElementById("cta-app"), ...document.querySelectorAll("#won-stores a")].filter(shown).map((a) => a.href);
+        return { pic: document.getElementById("won-img").src, text: document.getElementById("won").innerText, play: links.find((h) => h.includes("play.google.com")) || null }; });
+      const want = still ? "a.jpg" : "a.gif", asked = v.seen.storage.some((u) => u.includes("a.gif"));
+      check(`GIF puzzle on ${name === "laptop" ? "a laptop" : name === "iPhone" ? "an iPhone" : "an Android phone"}${still ? " that asks for less motion: shown still, and says why" : ": moves on the board and at the reveal"}`,
+        done && board.pic.includes(want) && s.pic.includes(want) && asked === !still && board.sub.startsWith(still ? "This puzzle moves, but your device asks for less motion" : "This one moves."), { done, ...board, ...s, asked });
+      const pitched = s.text.includes("Yours can move too. Moving puzzles are made in the Android app.");
+      check(`  ${name === "iPhone" ? "and does not offer what the iPhone app cannot do" : "and says where they are made, with its own store tag"}`,
+        name === "iPhone" ? !pitched && !s.play : pitched && decodeURIComponent(s.play || "").includes("utm_content=gif"), s);
       noErrors.push(...v.seen.errors);
       await v.ctx.close();
     });

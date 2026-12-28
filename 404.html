@@ -258,6 +258,9 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       gtSolve: "<em>Phuzzle</em>を解こう",
       gtSender: function(x){ return escapeHtml(x) + "さんから<em>Phuzzle</em>が届きました"; },
       gameSub: function(n,total){ return "ピースを別のピースにドラッグするか、2つをタップして入れ替えます。横" + n + "列、全" + total + "ピース。"; },
+      itMoves: "このパズルは動きます。",
+      shownStill: "このパズルは動きますが、この端末では動きを減らす設定のため、静止画で表示しています。",
+      gifPitch: "あなたのパズルも動かせます。動くパズルは Android アプリで作れます。",
       progress: function(home,total){ return total + "個中" + home + "個が正しい位置"; },
       moves: function(m){ return m + "回の入れ替え"; },
       peekLabel: "長押しで写真を見る",
@@ -305,6 +308,9 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       gtSolve: "Résolvez le <em>Phuzzle</em>",
       gtSender: function(x){ return escapeHtml(x) + " vous a envoyé un <em>Phuzzle</em>"; },
       gameSub: function(n,total){ return "Faites glisser une pièce sur une autre pour les échanger, ou touchez les deux. " + n + " de large, " + total + " pièces."; },
+      itMoves: "Celui-ci bouge.",
+      shownStill: "Ce puzzle bouge, mais votre appareil demande moins d’animations : il est affiché en image fixe.",
+      gifPitch: "Le vôtre peut bouger aussi. Les puzzles animés se créent dans l’appli Android.",
       progress: function(home,total){ return home + " sur " + total + " en place"; },
       moves: function(m){ return m + (m === 1 ? " échange" : " échanges"); },
       peekLabel: "Maintenez pour voir la photo",
@@ -352,6 +358,9 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       gtSolve: "Resuelve el <em>Phuzzle</em>",
       gtSender: function(x){ return escapeHtml(x) + " te ha enviado un <em>Phuzzle</em>"; },
       gameSub: function(n,total){ return "Arrastra una pieza sobre otra para intercambiarlas, o toca las dos. " + n + " de ancho, " + total + " piezas."; },
+      itMoves: "Este se mueve.",
+      shownStill: "Este puzzle se mueve, pero tu dispositivo pide menos movimiento, así que se muestra quieto.",
+      gifPitch: "El tuyo también puede moverse. Los puzzles con movimiento se crean en la app de Android.",
       progress: function(home,total){ return home + " de " + total + " en su sitio"; },
       moves: function(m){ return m + (m === 1 ? " intercambio" : " intercambios"); },
       peekLabel: "Mantén pulsado para ver la foto",
@@ -399,6 +408,9 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       gtSolve: "Löse das <em>Phuzzle</em>",
       gtSender: function(x){ return escapeHtml(x) + " hat dir ein <em>Phuzzle</em> geschickt"; },
       gameSub: function(n,total){ return "Zieh ein Teil auf ein anderes, um sie zu tauschen, oder tippe beide an. " + n + " breit, " + total + " Teile."; },
+      itMoves: "Dieses bewegt sich.",
+      shownStill: "Dieses Puzzle bewegt sich, aber dein Gerät wünscht weniger Bewegung. Deshalb siehst du ein Standbild.",
+      gifPitch: "Deins kann sich auch bewegen. Bewegte Puzzles entstehen in der Android-App.",
       progress: function(home,total){ return home + " von " + total + " an ihrem Platz"; },
       moves: function(m){ return m + (m === 1 ? " Tausch" : " Tausche"); },
       peekLabel: "Gedrückt halten, um das Foto zu sehen",
@@ -446,6 +458,9 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       gtSolve: "Resolva o <em>Phuzzle</em>",
       gtSender: function(x){ return escapeHtml(x) + " te mandou um <em>Phuzzle</em>"; },
       gameSub: function(n,total){ return "Arraste uma peça sobre outra para trocá-las, ou toque nas duas. " + n + " de largura, " + total + " peças."; },
+      itMoves: "Este se move.",
+      shownStill: "Este puzzle se move, mas o seu aparelho pede menos movimento, por isso aparece parado.",
+      gifPitch: "O seu também pode se mover. Os puzzles com movimento são feitos no app para Android.",
       progress: function(home,total){ return home + " de " + total + " no lugar"; },
       moves: function(m){ return m + (m === 1 ? " troca" : " trocas"); },
       peekLabel: "Segure para ver a foto",
@@ -629,7 +644,15 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
     document.getElementById("game-title").innerHTML =
       (official ? (potdIsToday(d, Date.now()) ? T("gtToday","Today's <em>Phuzzle</em>") : d.isPotd ? T("gtYesterday","Yesterday's <em>Phuzzle</em>") : T("gtSolve","Solve the <em>Phuzzle</em>"))
        : sender ? Tf("gtSender", function(x){ return escapeHtml(x)+" sent you a <em>Phuzzle</em>"; })(sender) : T("gtSolve","Solve the <em>Phuzzle</em>"));
+    // A GIF puzzle (mediaType "gif", GIF-PUZZLES.md): the photo is an animated GIF, and the pieces, being CSS
+    // backgrounds of that one file, play in step with nothing else to do. Someone who has asked their device
+    // for less motion gets the still thumbnail on the board and at the reveal instead, and is told why.
+    var gif = d.mediaType === "gif";
+    var keepStill = gif && !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("game-sub").textContent =
+      (!gif ? "" : (keepStill
+        ? T("shownStill", "This puzzle moves, but your device asks for less motion, so it is shown still.")
+        : T("itMoves", "This one moves.")) + " ") +
       Tf("gameSub", function(n,total){ return "Drag a piece onto another to swap them, or tap both. " + n + " across, " + total + " pieces."; })(n, total);
     // A sender can leave the note unlocked (messageLocked = false), which is the one setting that gives a
     // stranger a reason to finish. Locked is the default, and a locked note waits for win().
@@ -705,7 +728,9 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       else play(img, full.naturalWidth / full.naturalHeight);
     };
     full.onerror = function(){ if (!painted) toInstall(sender); };
-    full.src = img;
+    // Kept still, the GIF is never fetched: the thumbnail is the only still copy there is. Without a thumbnail
+    // the choice is the moving picture or no puzzle, and the puzzle wins.
+    if (!(keepStill && thumb)) full.src = img;
     if (thumb) {
       var pre = new Image();
       pre.onload = function(){
@@ -713,6 +738,8 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
         usePhoto(thumb);
         play(thumb, pre.naturalWidth / pre.naturalHeight);
       };
+      // The still copy did not arrive: the moving picture is then the only puzzle there is.
+      pre.onerror = function(){ if (keepStill && !full.src) full.src = img; };
       pre.src = thumb;
     }
 
@@ -848,16 +875,22 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
     // 20 solves -> 2 store taps with the store first; 16 solves -> 0 store taps, 1 maker tap, 1 archive tap with
     // the maker first. Far too few to call (Fisher p = 0.49), so this is a decision, not a result: the goal is
     // installs, the maker ends at a Google sign-in that a chat app's built-in browser is not expected to
-    // complete, and a puzzle made on the web never tells its sender it was solved, which is the thing the app
-    // does. So a phone gets ONE button, to its own store, in the same tab, labelled with what it is for. The
+    // complete, and a puzzle made on the web tells its sender it was solved only if they have the app, which is
+    // the thing the app does. So a phone gets ONE button, to its own store, in the same tab, labelled with what it is for. The
     // maker stays, second. A laptop is unchanged: it cannot install, so the maker is the thing it can do.
     // store_click keeps from:"solved", so the series before and after this date stays one series.
+    // Solving a puzzle that moves is the one moment "how do I make one of those?" has an answer the web maker cannot
+    // give: /make/ takes photos, and moving puzzles are made in the Android app. Said only where it is true, so not
+    // on an iPhone, whose app cannot make one. Those taps get their own source, so they can be read apart.
+    var moving = d.mediaType === "gif", makesThem = moving && !IOS;
+    var gifPitch = T("gifPitch", "Yours can move too. Moving puzzles are made in the Android app.");
+    var solvedFrom = moving ? "solved_gif" : "solved", storeRef = ref + (moving ? "&utm_content=gif" : "");
     if (PHONE) {
       var app = document.getElementById("cta-app"), why = document.getElementById("won-why");
       app.textContent = official ? T("ctaAppOfficial","Get the app to make your own") : T("ctaApp","Get the app to send one back");
-      app.href = IOS ? appStoreFrom("solved") : playWith(ref);
-      app.onclick = function(){ ev("store_click", { from: "solved", store: IOS ? "app_store" : "google_play" }); };
-      why.textContent = T("whyApp","It tells you the moment yours is solved, and how long it took.");
+      app.href = IOS ? appStoreFrom("solved") : playWith(storeRef);
+      app.onclick = function(){ ev("store_click", { from: solvedFrom, store: IOS ? "app_store" : "google_play" }); };
+      why.textContent = makesThem ? gifPitch : T("whyApp","It tells you the moment yours is solved, and how long it took.");
       app.classList.remove("hidden"); why.classList.remove("hidden");
       cta.classList.add("ghost");
       cta.textContent = T("ctaMakeWeb","Or make one in your browser");
@@ -879,7 +912,14 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
     }
     // A laptop gets both badges under the things it can do right now, because the phone it will install on
     // could be either. A phone already has its own store's button above, and the other store is no use to it.
-    if (!PHONE) badges("won-stores", playWith(ref), "solved");
+    if (!PHONE) {
+      if (makesThem && !document.getElementById("gif-pitch")) {
+        var gp = document.createElement("p");
+        gp.id = "gif-pitch"; gp.className = "pitch"; gp.textContent = gifPitch;
+        document.getElementById("won-stores").insertAdjacentElement("beforebegin", gp);
+      }
+      badges("won-stores", playWith(storeRef), solvedFrom);
+    }
     ev("puzzle_solved_web", { swaps: moves, fewest: fewest, pieces: pieces });
     // Tell the sender: a link puzzle has no receiver in the app, so without this nobody would know it
     // was solved. The function only acts on puzzles shared by link and caps pushes per puzzle.
