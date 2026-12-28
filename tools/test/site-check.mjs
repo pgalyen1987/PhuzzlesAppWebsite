@@ -7,6 +7,8 @@
 // browser, so nothing is recorded. The real gtag.js and Firebase SDK still load from Google, so it needs a network.
 // Needs playwright-core and Chromium: PLAYWRIGHT_CORE (a playwright-core folder) and CHROMIUM, by default
 // ~/agent-browser's playwright-core and /usr/bin/chromium.
+// Every check opens its own browser context, so they run side by side, AT_ONCE at a time (default 5): about 30 s
+// where one after another took 103 s. Lines therefore print in the order they finish.
 // Written in the 2026-10-05 fix run, from the before/after harness that showed each of these fixes.
 import { createRequire } from "node:module";
 import { readFileSync, existsSync, statSync } from "node:fs";
@@ -171,12 +173,16 @@ const ID = "QAtestNotARealId123";
 let failed = 0;
 const check = (name, ok, detail) => { if (!ok) failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "  " + JSON.stringify(detail).slice(0, 400)}`); };
 const noErrors = [];
+const jobs = [];
+const job = (fn) => jobs.push(fn);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || "/usr/bin/chromium", headless: true, args: ["--no-sandbox"] });
 try {
   // Which photos the shared-link solver plays: our bucket in either app's form, nothing else.
+  const has = (r, s) => r.views.some((v) => v.startsWith(s));
+  job(async () => {
   const solver = {};
-  for (const [name, url] of [["android", ANDROID], ["ios", IOS], ["foreign", EVIL], ["quote", QUOTE], ["climb", CLIMB]]) {
+  await Promise.all([["android", ANDROID], ["ios", IOS], ["foreign", EVIL], ["quote", QUOTE], ["climb", CLIMB]].map(async ([name, url]) => {
     const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(url) } });
     await p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
     await p.waitForTimeout(1500);
@@ -185,32 +191,34 @@ try {
     solver[name] = { views, solved, photos: seen.storage.length };
     noErrors.push(...seen.errors);
     await ctx.close();
-  }
-  const has = (r, s) => r.views.some((v) => v.startsWith(s));
+  }));
   check("solver: an Android photo plays", has(solver.android, "game"), solver.android);
   check("solver: an iPhone photo (:443) plays and solves", has(solver.ios, "game") && solver.ios.solved === true, solver.ios);
   check("solver: a foreign host gets the install wall, nothing fetched", has(solver.foreign, "install") && solver.foreign.photos === 0, solver.foreign);
   check("solver: a quote in the address gets the install wall", has(solver.quote, "install") && solver.quote.photos === 0, solver.quote);
   check("solver: a ../ out of our bucket gets the install wall, nothing fetched", has(solver.climb, "install") && solver.climb.photos === 0, solver.climb);
+  });
 
   // The mini app's copy of the same check.
+  job(async () => {
   const mini = {};
-  for (const [name, url] of [["android", ANDROID], ["ios", IOS], ["foreign", EVIL], ["climb", CLIMB]]) {
+  await Promise.all([["android", ANDROID], ["ios", IOS], ["foreign", EVIL], ["climb", CLIMB]].map(async ([name, url]) => {
     const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(url) } });
     await p.goto("https://phuzzles.app/mini/?p=HarnessDoc1234567", { waitUntil: "load" });
     await p.waitForTimeout(1500);
     mini[name] = { shown: await miniShown(p), photos: seen.storage.length };
     noErrors.push(...seen.errors);
     await ctx.close();
-  }
+  }));
   check("mini: an Android photo plays", mini.android.shown.includes("play"), mini.android);
   check("mini: an iPhone photo (:443) plays", mini.ios.shown.includes("play"), mini.ios);
   check("mini: a foreign host is refused, nothing fetched", mini.foreign.shown.includes("empty") && mini.foreign.photos === 0, mini.foreign);
   check("mini: a ../ out of our bucket is refused, nothing fetched", mini.climb.shown.includes("empty") && mini.climb.photos === 0, mini.climb);
+  });
 
   // Analytics never gets a link puzzle's id (it is the puzzle's only key), and the pages opened from one learn only
   // the origin. A solved link puzzle, then the brand link home; the same on the mini app.
-  {
+  job(async () => {
     const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) }, gtag: true });
     await p.goto(`https://phuzzles.app/puzzle/${ID}?utm_source=test&utm_medium=qa`, { waitUntil: "load" });
     await p.waitForTimeout(2500);
@@ -231,9 +239,9 @@ try {
     check("referrer: the homepage and the mini app's home see only https://phuzzles.app/",
       homeReferrer === "https://phuzzles.app/" && miniHomeReferrer === "https://phuzzles.app/", { homeReferrer, miniHomeReferrer });
     noErrors.push(...seen.errors);
-  }
+  });
   // The daily is public: its events name it (puzzle_id), its page view still goes without the id, and it plays.
-  {
+  job(async () => {
     const DID = "DailyDoc12345678";
     const doc = { imageUrl: ANDROID, difficulty: "EASY", senderUsername: "phuzzles", senderId: "phuzzles-official", receiverId: "__potd__",
       isPotd: true, isPublic: true, potdAt: Date.now(), message: "Puzzle of the Day.\nA corgi." };
@@ -255,10 +263,10 @@ try {
       !evs.some((e) => (e.dl || "").includes(DID)) && ["puzzle_open", "puzzle_solved_web"].every((n) => evs.some((e) => e.en === n && e["ep.puzzle_id"] === DID)),
       evs.map((e) => e.en + " " + (e["ep.puzzle_id"] || "") + " " + (e.dl || "")));
     noErrors.push(...seen.errors);
-  }
+  });
   // A refused anonymous sign-up, and no connection at all, say so instead of asking for an install; the real SDK.
   for (const [mode, signUp] of [["busy", "busy"], ["offline", "block"]]) {
-    for (const path of ["/puzzle/OVSjHWR0soePRAALlSW8", "/solve/OVSjHWR0soePRAALlSW8", "/today/"]) {
+    for (const path of ["/puzzle/OVSjHWR0soePRAALlSW8", "/solve/OVSjHWR0soePRAALlSW8", "/today/"]) job(async () => {
       const { ctx, p, seen } = await open(browser, { realSdk: true, signUp, gtag: mode === "busy" });
       await p.goto("https://phuzzles.app" + path, { waitUntil: "load" });
       await p.waitForTimeout(mode === "offline" ? 9000 : 5000);
@@ -271,10 +279,10 @@ try {
       }
       noErrors.push(...seen.errors);
       await ctx.close();
-    }
+    });
   }
   // Malformed escapes, a missing puzzle, a private one, and a keyboard.
-  for (const path of ["/puzzle/%C0%80", "/puzzle/%FF", "/solve/abc%E2%28"]) {
+  for (const path of ["/puzzle/%C0%80", "/puzzle/%FF", "/solve/abc%E2%28"]) job(async () => {
     const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) } });
     await p.goto("https://phuzzles.app" + path, { waitUntil: "load" });
     await p.waitForTimeout(1500);
@@ -282,8 +290,8 @@ try {
     check(`malformed ${path} says Page not found`, views.some((v) => v.startsWith("notfound:Page not found")), views);
     noErrors.push(...seen.errors);
     await ctx.close();
-  }
-  for (const [name, scen] of [["missing", { auth: "ok", doc: null }], ["private", { auth: "ok", getError: "permission-denied" }]]) {
+  });
+  for (const [name, scen] of [["missing", { auth: "ok", doc: null }], ["private", { auth: "ok", getError: "permission-denied" }]]) job(async () => {
     const { ctx, p, seen } = await open(browser, { scen });
     await p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
     await p.waitForTimeout(1200);
@@ -291,14 +299,14 @@ try {
     check(`a ${name} puzzle gets the install wall`, views.some((v) => v.startsWith("install")), views);
     noErrors.push(...seen.errors);
     await ctx.close();
-  }
+  });
   // Every App Store button on this page must name the surface it was tapped from. Play gets a
   // `referrer`; App Store Connect reads none of that and attributes on `ct` alone, so a bare
   // apps.apple.com link makes an iPhone install from a shared puzzle unattributable for good.
   {
     const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
     const tagged = (href, ct) => href === `https://apps.apple.com/app/id6766833614?ct=${ct}&mt=8`;
-    for (const [name, ua, sel] of [["a laptop", null, '#inst-stores a[data-store="app_store"]'], ["an iPhone", IPHONE, "#inst-play"]]) {
+    for (const [name, ua, sel] of [["a laptop", null, '#inst-stores a[data-store="app_store"]'], ["an iPhone", IPHONE, "#inst-play"]]) job(async () => {
       const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: null }, ua });
       await p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
       await p.waitForTimeout(1200);
@@ -306,7 +314,8 @@ try {
       check(`install wall on ${name}: the App Store link carries ct=solve_install_wall`, tagged(href, "solve_install_wall"), href);
       noErrors.push(...seen.errors);
       await ctx.close();
-    }
+    });
+    job(async () => {
     const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) } });
     await p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
     await p.waitForTimeout(1500);
@@ -316,13 +325,14 @@ try {
     check("solved on a laptop: the App Store badge carries ct=solve_solved", solved && tagged(href, "solve_solved"), { solved, href });
     noErrors.push(...seen.errors);
     await ctx.close();
+    });
 
     // A phone leads with its own store (2026-12-27): one button, in the same tab, with the tags the badges carried,
     // so installs from a solved puzzle stay one series in both stores' reports. The maker is second, and there is
     // no badge for the store that phone cannot use.
     const PIXEL = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
     const play = "https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app&referrer=" + encodeURIComponent("utm_source=puzzle_link&utm_medium=web_solver");
-    for (const [name, ua, right] of [["an iPhone", IPHONE, (h) => tagged(h, "solve_solved")], ["an Android phone", PIXEL, (h) => h === play]]) {
+    for (const [name, ua, right] of [["an iPhone", IPHONE, (h) => tagged(h, "solve_solved")], ["an Android phone", PIXEL, (h) => h === play]]) job(async () => {
       const v = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) }, ua });
       await v.p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
       await v.p.waitForTimeout(1500);
@@ -338,9 +348,9 @@ try {
         done && s.ids[0] === "cta-app" && s.ids[1] === "cta-make" && right(s.href) && !s.target && s.why && s.badges === 0, { done, ...s });
       noErrors.push(...v.seen.errors);
       await v.ctx.close();
-    }
+    });
   }
-  {
+  job(async () => {
     const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) } });
     await p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
     await p.waitForTimeout(1500);
@@ -352,9 +362,9 @@ try {
     check("keyboard: Tab to a tile, Enter, Tab, Enter swaps", moves === "1 swap", { cls, moves });
     noErrors.push(...seen.errors);
     await ctx.close();
-  }
+  });
   // The pages the stores and posts link to, at phone width; the policy's promises; files that must not be served.
-  {
+  job(async () => {
     const { ctx, p, seen } = await open(browser, { realSdk: true });
     const bad = {};
     for (const path of ["/", "/privacy", "/terms", "/child-safety", "/delete-account", "/request-data-deletion", "/reset-password", "/get/", "/today/", "/mini/", "/p/poster/",
@@ -374,7 +384,7 @@ try {
     check("the old planning docs are not served (robots.txt is)", served["/DISTRIBUTION_KIT.md"] === 404 && served["/IOS_LAUNCH_CHECKLIST.md"] === 404 && served["/robots.txt"] === 200, served);
     noErrors.push(...seen.errors);
     await ctx.close();
-  }
+  });
   // Facebook reads og:url as a page's real address: it follows it and files the share there. On the two pages a
   // shared puzzle link lands on, that tag named the address WITHOUT the puzzle id, so a card shared there would
   // have opened "no puzzle here". With no og:url, the address that was shared, id and all, is the real one.
@@ -383,6 +393,15 @@ try {
     check(`${f}: no og:url that drops the puzzle id`, !/property="og:url"/.test(h), (h.match(/<meta property="og:url"[^>]*>/) || [null])[0]);
     check(`${f}: the share card promises nothing a puzzle may not hold`, /property="og:description"/.test(h) && !/hidden message/i.test(h), null);
   }
+  // Apple's own install bar (Safari on an iPhone) belongs on the pages people read, never where someone is mid-puzzle.
+  const bars = (f) => (readFileSync(join(ROOT, f), "utf8").match(/<meta name="apple-itunes-app" content="app-id=6766833614" \/>/g) || []).length;
+  const READ = readFileSync(join(ROOT, "sitemap.xml"), "utf8").match(/<loc>[^<]+/g).map((l) => l.slice(5).replace("https://phuzzles.app/", ""))
+    .filter((u) => u === "" || /^(..\/)?(make\/)?$/.test(u) || /(puzzle|rompecabezas|quebra-cabeca|valentine-card)$/.test(u))
+    .map((u) => (u === "" || u.endsWith("/") ? u + "index.html" : u + ".html"));
+  const PLAY = ["404.html", "solve/index.html", "puzzle/index.html", "today/index.html", "mini/index.html", "embed/index.html", "widget/index.html"];
+  check(`install bar: once on each of the ${READ.length} pages people read`, READ.length > 30 && READ.every((f) => bars(f) === 1), READ.filter((f) => bars(f) !== 1));
+  check("install bar: never on a page where someone is playing", PLAY.every((f) => bars(f) === 0), PLAY.filter((f) => bars(f) !== 0));
+  await Promise.all(Array.from({ length: Number(process.env.AT_ONCE) || 5 }, async () => { while (jobs.length) await jobs.shift()(); }));
   check("no page errors anywhere", noErrors.length === 0, noErrors);
 } finally {
   await browser.close();

@@ -130,11 +130,10 @@ FROM = {"pregnancy-announcement-puzzle": "pregnancy", "birthday-puzzle": "birthd
         "digital-valentine-card": "valentine", "imessage-picture-puzzle": "imessage"}
 
 # crumb: the breadcrumb when the slug does not read as words. try_html, css: this page's own first block.
-# ct: the App Store campaign token. banner: Apple's "Get" bar at the top of the page in Safari on an iPhone.
-def page(slug, title, desc, h1, lede, body, og_image, alts=(), crumb=None, try_html=None, css="", ct=None, banner=False):
+# ct: the App Store campaign token. Apple's "Get" bar (Safari on an iPhone) comes along with index.html's head.
+def page(slug, title, desc, h1, lede, body, og_image, alts=(), crumb=None, try_html=None, css="", ct=None):
     if ONLY and slug not in ONLY: return
     h = head[:style_end] + EXTRA_CSS + css + head[style_end:]
-    if banner: h = h.replace("  <title>", '  <meta name="apple-itunes-app" content="app-id=6766833614" />\n  <title>', 1)
     h = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", h)
     h = re.sub(r'<meta name="description" content="[^"]*" />', f'<meta name="description" content="{html.escape(desc)}" />', h)
     h = re.sub(r'<link rel="canonical" href="[^"]*" />', f'<link rel="canonical" href="https://phuzzles.app/{slug}" />', h)
@@ -324,7 +323,7 @@ page("imessage-picture-puzzle",
       <p>It doesn't play inside the message bubble. There is no iMessage app here, only a link that opens in the browser, which is also why it works in a green-bubble chat, on Android and in WhatsApp.</p>
       <h2>Worth knowing</h2>
       <p>Anyone who has the link can open the puzzle, including anyone it gets forwarded to. It isn't on the public Feed, and the link doesn't expire. Delete the puzzle in the app and its photo goes too.</p>
-""", og_image="og-imessage.jpg", crumb="iMessage picture puzzle", css=ROW, ct="imessage", banner=True,
+""", og_image="og-imessage.jpg", crumb="iMessage picture puzzle", css=ROW, ct="imessage",
      try_html="""      <div class="try">
         <div class="row">
           <a class="badge" href="https://apps.apple.com/app/id6766833614?ct=imessage_top" target="_blank" rel="noopener"><img src="/app-store-badge.svg" alt="Download on the App Store" /></a>
@@ -351,7 +350,7 @@ page("digital-valentine-card",
       <p class="tip">Want it there on the morning of the 14th? There's no scheduled send, but the link doesn't expire. Make it the night before, keep the link in your notes, and paste it when you wake up.</p>
       <h2>It doesn't have to be romantic</h2>
       <p>Photograph the valentine your kid made and send it to the grandparents, with the kid's own words as the note. Or drop one link in the group chat: everybody gets their own board.</p>
-""" + KEPT, og_image="og-valentine.jpg", css=ROW, ct="valentine", banner=True,
+""" + KEPT, og_image="og-valentine.jpg", css=ROW, ct="valentine",
      try_html="""      <div class="try">
         <div class="row">
           <a href="/make/?from=valentine">Make one now</a>
