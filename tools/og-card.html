@@ -107,7 +107,9 @@
       // the product, and it carries no store badges: the link opens a playable board in the
       // browser. Nothing here can name the photo or the message -- the card is static and the
       // point of the puzzle is that both are hidden until it is solved.
-      solve:     { h1: 'Someone sent you a <em>photo puzzle</em>', foot: 'No app, no account. Solve it in your browser.' },
+      // No note under this board. A message is optional, and most puzzles sent as a link carry none, so
+      // "A message is folded underneath" was a promise this card could not keep for them.
+      solve:     { h1: 'Someone sent you a <em>photo puzzle</em>', foot: 'No app, no account. Solve it in your browser.', note: false },
       // /plus/ is the only page that asks for money, so its card states the LIMIT of what the
       // money buys rather than selling the upgrade. No price digit: the card is one static image
       // served worldwide and US$2.99 is the United States price only, so a number on it would be
@@ -125,6 +127,10 @@
     if (c) {
       document.getElementById('h1').innerHTML = c.h1;
       if (c.foot) document.querySelector('.foot').textContent = c.foot;
+      if (c.note === false) {   // and the room the stage kept for it, so the board sits centred
+        document.querySelector('.note').style.display = 'none';
+        document.querySelector('.stage').style.paddingBottom = '0';
+      }
     }
   </script>
 </body>
