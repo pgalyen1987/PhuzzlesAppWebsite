@@ -7,10 +7,10 @@
      included, whose analytics would record it) is told the origin, never the address. -->
 <meta name="referrer" content="strict-origin" />
 <title>Phuzzles</title>
-<meta name="description" content="Someone sent you a photo puzzle. Solve it to reveal the picture and their hidden message." />
+<meta name="description" content="Someone sent you a photo puzzle. Solve it to see the picture, and their note if they left one." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="You've got a Phuzzle" />
-<meta property="og:description" content="Solve the puzzle to reveal the photo and a hidden message. No app needed." />
+<meta property="og:description" content="Solve it to see the photo they sent you. No app needed." />
 <meta property="og:image" content="https://phuzzles.app/img/og-solve.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -197,7 +197,7 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
     <!-- INSTALL FALLBACK (private puzzle / not readable) -->
     <div id="install" class="hidden">
       <h1 id="inst-title">You've got a <em>Phuzzle</em>!</h1>
-      <div class="sub" id="inst-sub">Get the app to solve it and reveal the hidden message.</div>
+      <div class="sub" id="inst-sub">Get the app to solve it and see the photo.</div>
       <a class="btn" id="inst-play" href="https://play.google.com/store/apps/details?id=rebelstudios.phuzzles.app">Get it on Google Play</a>
       <div class="stores hidden" id="inst-stores"></div>
       <a class="btn ghost" id="inst-home" href="https://phuzzles.app">What is Phuzzles?</a>
@@ -277,7 +277,7 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       streakMissed: function(w,href){ return '<a href="' + href + '">' + w + "</a>の分を逃しました。まだ解けます。"; },
       instGot: "<em>Phuzzle</em>が届きました！",
       instSender: function(x){ return escapeHtml(x) + "さんから<em>Phuzzle</em>が届きました！"; },
-      instSub: "アプリを入手して解くと、隠されたメッセージが現れます。",
+      instSub: "アプリを入手して解くと、写真が見られます。",
       instPlay: "Google Play で手に入れよう",
       appStore: "App Store からダウンロード",
       instHome: "Phuzzlesとは？",
@@ -320,7 +320,7 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       streakMissed: function(w,href){ return 'Tu as manqué celui du <a href="' + href + '">' + w + "</a>. Il est toujours jouable."; },
       instGot: "Vous avez reçu un <em>Phuzzle</em> !",
       instSender: function(x){ return escapeHtml(x) + " vous a envoyé un <em>Phuzzle</em> !"; },
-      instSub: "Téléchargez l'appli pour le résoudre et dévoiler le message caché.",
+      instSub: "Téléchargez l'appli pour le résoudre et voir la photo.",
       instPlay: "Disponible sur Google Play",
       appStore: "Télécharger dans l'App Store",
       instHome: "Qu'est-ce que Phuzzles ?",
@@ -363,7 +363,7 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       streakMissed: function(w,href){ return 'Te perdiste el del <a href="' + href + '">' + w + "</a>. Todavía se puede jugar."; },
       instGot: "¡Has recibido un <em>Phuzzle</em>!",
       instSender: function(x){ return "¡" + escapeHtml(x) + " te ha enviado un <em>Phuzzle</em>!"; },
-      instSub: "Descarga la app para resolverlo y descubrir el mensaje oculto.",
+      instSub: "Descarga la app para resolverlo y ver la foto.",
       instPlay: "Disponible en Google Play",
       appStore: "Descárgalo en el App Store",
       instHome: "¿Qué es Phuzzles?",
@@ -406,7 +406,7 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       streakMissed: function(w,href){ return 'Du hast das vom <a href="' + href + '">' + w + "</a> verpasst. Es lässt sich immer noch spielen."; },
       instGot: "Du hast ein <em>Phuzzle</em> bekommen!",
       instSender: function(x){ return escapeHtml(x) + " hat dir ein <em>Phuzzle</em> geschickt!"; },
-      instSub: "Lade die App, um es zu lösen und die versteckte Nachricht zu sehen.",
+      instSub: "Lade die App, um es zu lösen und das Foto zu sehen.",
       instPlay: "Jetzt bei Google Play",
       appStore: "Laden im App Store",
       instHome: "Was ist Phuzzles?",
@@ -449,7 +449,7 @@ var s=document.createElement('script');s.async=true;s.src='https://www.googletag
       streakMissed: function(w,href){ return 'Você perdeu o de <a href="' + href + '">' + w + "</a>. Ainda dá para jogar."; },
       instGot: "Você recebeu um <em>Phuzzle</em>!",
       instSender: function(x){ return escapeHtml(x) + " te mandou um <em>Phuzzle</em>!"; },
-      instSub: "Baixe o app para resolver e ver a mensagem escondida.",
+      instSub: "Baixe o app para resolver e ver a foto.",
       instPlay: "Disponível no Google Play",
       appStore: "Baixar na App Store",
       instHome: "O que é Phuzzles?",

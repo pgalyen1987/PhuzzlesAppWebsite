@@ -351,6 +351,14 @@ try {
     noErrors.push(...seen.errors);
     await ctx.close();
   }
+  // Facebook reads og:url as a page's real address: it follows it and files the share there. On the two pages a
+  // shared puzzle link lands on, that tag named the address WITHOUT the puzzle id, so a card shared there would
+  // have opened "no puzzle here". With no og:url, the address that was shared, id and all, is the real one.
+  for (const f of ["solve/index.html", "puzzle/index.html"]) {
+    const h = readFileSync(join(ROOT, f), "utf8");
+    check(`${f}: no og:url that drops the puzzle id`, !/property="og:url"/.test(h), (h.match(/<meta property="og:url"[^>]*>/) || [null])[0]);
+    check(`${f}: the share card promises nothing a puzzle may not hold`, /property="og:description"/.test(h) && !/hidden message/i.test(h), null);
+  }
   check("no page errors anywhere", noErrors.length === 0, noErrors);
 } finally {
   await browser.close();
