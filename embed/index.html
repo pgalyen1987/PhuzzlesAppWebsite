@@ -187,6 +187,12 @@
     var id = docs[0].id, d = docs[0].data;
     var img = typeof d.imageUrl === "string" && OUR_PHOTOS.test(d.imageUrl) ? d.imageUrl : null;
     if (!img) { problem(T("load", "Today's puzzle couldn't be loaded.")); return; }
+    // A moving daily (mediaType "gif", GIF-PUZZLES.md) is an animated GIF, and the pieces play it in step with
+    // nothing else to do. A reader whose device asks for less motion gets its still thumbnail instead and the
+    // GIF is never fetched: this board sits in somebody else's article, where nobody chose to watch a loop.
+    // The same rule as the solver's (404.html).
+    var thumb = typeof d.thumbnailUrl === "string" && OUR_PHOTOS.test(d.thumbnailUrl) ? d.thumbnailUrl : null;
+    var still = d.mediaType === "gif" && !!thumb && !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // The web solver caps the daily at 4x4: a 6x6 of 40px pieces in a sidebar is not a puzzle, it is a chore.
     var n = Math.min(GRID[d.difficulty || "MEDIUM"] || 4, 4), total = n * n;
@@ -198,30 +204,35 @@
     function count(moves, home) { meta.textContent = Tf("place", function (h, t) { return h + " of " + t + " in place"; })(home, total); }
     count(0, 0);
 
-    var full = new Image();
-    full.onload = function () {
-      // seed: the id, so every site showing today's puzzle shows the SAME scramble and two readers'
-      // swap counts mean the same thing. saveKey: a half-done board survives a page reload.
-      PhuzzleSolver.mount(board, {
-        img: img, n: n, aspect: full.naturalWidth / full.naturalHeight, seed: id,
-        saveKey: "phz:embed:" + id,
-        onSwap: count,
-        onSolve: function (r) {
-          board.classList.add("solved");
-          meta.textContent = Tf("swaps", function (m, f) {
-            return m + " swap" + (m === 1 ? "" : "s") + (m === f ? ", the fewest possible" : " (fewest: " + f + ")");
-          })(r.moves, r.fewest);
-          var msg = d.message && String(d.message).trim();
-          if (msg) {
-            document.getElementById("msg").textContent = msg;
-            document.getElementById("note").classList.remove("hidden");
+    // The picture the board is cut from, and the one to fall back on if it does not arrive. Kept still, the
+    // thumbnail is the only still copy there is; if it fails, the moving picture is the only puzzle there is.
+    show(still ? thumb : img, still ? img : null);
+    function show(src, otherwise) {
+      var full = new Image();
+      full.onload = function () {
+        // seed: the id, so every site showing today's puzzle shows the SAME scramble and two readers'
+        // swap counts mean the same thing. saveKey: a half-done board survives a page reload.
+        PhuzzleSolver.mount(board, {
+          img: src, n: n, aspect: full.naturalWidth / full.naturalHeight, seed: id,
+          saveKey: "phz:embed:" + id,
+          onSwap: count,
+          onSolve: function (r) {
+            board.classList.add("solved");
+            meta.textContent = Tf("swaps", function (m, f) {
+              return m + " swap" + (m === 1 ? "" : "s") + (m === f ? ", the fewest possible" : " (fewest: " + f + ")");
+            })(r.moves, r.fewest);
+            var msg = d.message && String(d.message).trim();
+            if (msg) {
+              document.getElementById("msg").textContent = msg;
+              document.getElementById("note").classList.remove("hidden");
+            }
+            document.getElementById("hint").textContent = T("back", "Come back tomorrow for a new one.");
           }
-          document.getElementById("hint").textContent = T("back", "Come back tomorrow for a new one.");
-        }
-      });
-    };
-    full.onerror = function () { problem(T("load", "Today's puzzle couldn't be loaded.")); };
-    full.src = img;
+        });
+      };
+      full.onerror = function () { if (otherwise) show(otherwise, null); else problem(T("load", "Today's puzzle couldn't be loaded.")); };
+      full.src = src;
+    }
   }).catch(function (e) {
     // Many readers behind one address (an office, a campus, a carrier) can trip Firebase's sign-in limit,
     // which is not the reader's connection and should not read as one.

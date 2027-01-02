@@ -213,9 +213,20 @@ async function start() {
   }
   if (!p) { empty(wanted ? "gone" : "none"); return; }
   if (typeof p.d.imageUrl !== "string" || !OUR_PHOTOS.test(p.d.imageUrl)) { empty("gone"); return; }
-  let img;
-  try { img = await loadImage(p.d.imageUrl); } catch (e) { empty("gone"); return; }
-  play(p, img);
+  // A moving puzzle (mediaType "gif", GIF-PUZZLES.md) is an animated GIF, and the pieces play it in step.
+  // Someone whose device asks for less motion gets its still thumbnail instead and the GIF is never fetched,
+  // the same rule as the web solver's (404.html). With no thumbnail, or one that does not arrive, the moving
+  // picture is the only puzzle there is.
+  const thumb = typeof p.d.thumbnailUrl === "string" && OUR_PHOTOS.test(p.d.thumbnailUrl) ? p.d.thumbnailUrl : null;
+  const still = p.d.mediaType === "gif" && !!thumb && !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let src = still ? thumb : p.d.imageUrl, img;
+  try { img = await loadImage(src); }
+  catch (e) {
+    if (!still) { empty("gone"); return; }
+    src = p.d.imageUrl;
+    try { img = await loadImage(src); } catch (e2) { empty("gone"); return; }
+  }
+  play(p, img, src);
 }
 
 // ── Playing ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -247,7 +258,8 @@ function senderOf(d) {
 }
 
 let ticking = 0;
-function play(p, img) {
+/** src: the picture the board is cut from, which start() chose (the photo, or a moving puzzle's still). */
+function play(p, img, src) {
   const { id, d } = p;
   const official = d.senderId === Solver.OFFICIAL;
   const today = official && Solver.isTodaysDaily(d, Date.now());
@@ -262,7 +274,7 @@ function play(p, img) {
   board.setAttribute("aria-label", `A ${n} by ${n} photo puzzle`);
   const startedAt = Date.now();
   Solver.mount(board, {
-    img: d.imageUrl, n, aspect: img.naturalWidth / img.naturalHeight,
+    img: src, n, aspect: img.naturalWidth / img.naturalHeight,
     // The studio's dailies scramble the same way for everyone, so swap counts compare.
     seed: official ? id : null,
     onSwap: (m) => { $("moves").textContent = plural(m, "swap"); haptic("impact"); },

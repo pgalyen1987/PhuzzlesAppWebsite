@@ -92,8 +92,8 @@ function restAnswer(scen, url) {
 
 // One private context. scen: stub Firebase with it; realSdk: load Google's SDK, with sign-up answered "busy" here or
 // cut off; gtag: load the real gtag.js (its collect hits are still answered here).
-async function open(browser, { scen = null, realSdk = false, signUp = "block", gtag = false, ua = null, still = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: false, ...(ua ? { userAgent: ua } : {}), ...(still ? { reducedMotion: "reduce" } : {}) });
+async function open(browser, { scen = null, realSdk = false, signUp = "block", gtag = false, ua = null, still = false, dpr = 1 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr, acceptDownloads: false, ...(ua ? { userAgent: ua } : {}), ...(still ? { reducedMotion: "reduce" } : {}) });
   const p = await ctx.newPage();
   const seen = { collect: [], errors: [], storage: [], pages: [] };
   p.on("pageerror", (e) => seen.errors.push(String(e.message).slice(0, 160)));
@@ -114,7 +114,12 @@ async function open(browser, { scen = null, realSdk = false, signUp = "block", g
       const body = restAnswer(scen, u);
       return route.fulfill({ status: body.status, contentType: "application/json", body: JSON.stringify(body.json) });
     }
-    if (h === "firebasestorage.googleapis.com" || h === "evil.example") { seen.storage.push(u); return route.fulfill({ status: 200, contentType: "image/png", body: PNG }); }
+    if (h === "firebasestorage.googleapis.com" || h === "evil.example") {
+      seen.storage.push(u);
+      // scen.lost: a file Storage does not have, for the cases where a picture fails to arrive.
+      if (scen && scen.lost && u.includes(scen.lost)) return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+      return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
+    }
     if (h.endsWith("google-analytics.com") || h.endsWith("analytics.google.com") || u.includes("/g/collect")) {
       seen.collect.push({ url: u, body: req.postData() || "" });
       return route.fulfill({ status: 204, body: "" });
@@ -375,6 +380,46 @@ try {
       noErrors.push(...v.seen.errors);
       await v.ctx.close();
     });
+  }
+  // The burst when a puzzle is solved is drawn on a canvas over the page. A phone has two or three pixels to each
+  // of the page's, and the canvas has to stay the size of the screen or the burst lands twice as far out as the board.
+  job(async () => {
+    const v = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) }, dpr: 2 });
+    await v.p.goto("https://phuzzles.app/puzzle/HarnessDoc123", { waitUntil: "load" });
+    await v.p.waitForTimeout(1500);
+    await v.p.evaluate(() => { new MutationObserver(() => { const c = document.querySelector("canvas.confetti"); if (c && !window.__burst) { const r = c.getBoundingClientRect();
+      window.__burst = { canvas: Math.round(r.width) + "x" + Math.round(r.height), screen: innerWidth + "x" + innerHeight, store: c.width + "x" + c.height }; } }).observe(document.body, { childList: true }); });
+    await solveByClicking(v.p);
+    await v.p.waitForTimeout(400);
+    const b = await v.p.evaluate(() => window.__burst || null);
+    check("solved burst on a phone: the canvas is the size of the screen, with two pixels to each of its own", !!b && b.canvas === b.screen && b.store === "780x1688", b);
+    noErrors.push(...v.seen.errors);
+    await v.ctx.close();
+  });
+  // A moving Puzzle of the Day (the studio's, from 2027-01-04) where the board is not the solver's: the widget other
+  // sites frame, and the mini app. It moves; someone who asks their device for less motion gets the still copy and the
+  // GIF is never fetched; and if the still copy is missing or lost, the moving picture is the only puzzle there is.
+  {
+    const MOVING = { imageUrl: BUCKET + "puzzles%2Fphuzzles-official%2Fd.gif?alt=media&token=t-1", thumbnailUrl: BUCKET + "thumbnails%2Fphuzzles-official%2Fd.jpg?alt=media&token=t-2",
+      mediaType: "gif", difficulty: "EASY", senderId: "phuzzles-official", receiverId: "__potd__", isPublic: true, isPotd: true, sentAt: Date.now() - 60000, potdAt: Date.now() - 60000, message: "A note." };
+    const { thumbnailUrl, ...NO_STILL } = MOVING;
+    for (const [page, url] of [["widget", "/embed/"], ["mini app", "/mini/"]])
+      for (const [what, still, scen, want] of [
+        ["moves", false, { doc: MOVING }, "d.gif"],
+        ["is shown still to someone who asks for less motion, and the GIF is never fetched", true, { doc: MOVING }, "d.jpg"],
+        ["still plays, moving, when its still copy does not arrive", true, { doc: MOVING, lost: "d.jpg" }, "d.gif"],
+        ["still plays, moving, when it has no still copy", true, { doc: NO_STILL }, "d.gif"],
+      ]) job(async () => {
+        const v = await open(browser, { scen: { auth: "ok", ...scen }, still });
+        await v.p.goto("https://phuzzles.app" + url, { waitUntil: "load" });
+        await v.p.waitForSelector("#board .tile", { timeout: 5000 }).catch(() => {});
+        await v.p.waitForTimeout(300);
+        const pic = await v.p.evaluate(() => { const t = document.querySelector("#board .tile"); return t ? getComputedStyle(t).backgroundImage : "no board"; });
+        const asked = v.seen.storage.some((u) => u.includes("d.gif"));
+        check(`moving daily in the ${page}: ${what}`, pic.includes(want) && asked === (want === "d.gif"), { pic, storage: v.seen.storage.map((u) => u.slice(-32)) });
+        noErrors.push(...v.seen.errors);
+        await v.ctx.close();
+      });
   }
   job(async () => {
     const { ctx, p, seen } = await open(browser, { scen: { auth: "ok", doc: link(ANDROID) } });
